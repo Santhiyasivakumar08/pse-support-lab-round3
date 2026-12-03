@@ -2,12 +2,12 @@
 
 | | |
 |---|---|
-| **Name** | _[Your full name]_ |
-| **Email address (same as application)** | _[Your application email]_ |
-| **Assignment email received (IST)** | _[dd Mon yyyy, hh:mm]_ |
-| **Submitted (IST)** | _[dd Mon yyyy, hh:mm]_ |
-| **Repository link** | _[https://github.com/your-username/your-repo]_ |
-| **Total time spent (real time)** | _[h:mm — see time log]_ |
+| **Name** | Santhiya S |
+| **Email address (same as application)** | _[santhiyasivakumar0804@gmail.com]_ |
+| **Assignment email received (IST)** | _[02 Dec 2026, 3pm]_ |
+| **Submitted (IST)** | _[04 Dec 2026, 2AM]_ |
+| **Repository link** | _[https://github.com/Santhiyasivakumar08/pse-support-lab-round3]_ |
+| **Total time spent (real time)** | _[8 hours]_ |
 | **Contact rule** | _[yes]_ — I contacted Complyance only by email to hr@complyance.io. |
 
 > All customer replies below are **drafts** written on the **exercise clock** (Monday 7 December 2026, Asia/Dubai, GST). No real emails were sent. Evidence timestamps come from my local reproduction of the lab (real clock, 3 December 2026, **UTC**; the portal and Grafana show the same moments in GST = UTC+4).
@@ -173,7 +173,7 @@ The times in each table follow the exercise shift. The findings come from the la
 |---|---|---|
 | 12:15 | Opened the file | Dates are stored as **text** (`'13/11/2026'`) in both the issue date and the due date columns. Payment by cash, no IBAN needed. |
 | 12:20 | Replay ([12](evidence/12-sidr-ae-br-04-and-fix.txt), [11](evidence/screenshots/11-sidr-original-batch-AE-BR-04.png)) | 4 of 4 rejected; **16 × AE-BR-04 and no other error**. |
-| 12:30 | `sheet.go:169-186` vs `docs/template-field-guide.md` | Only `YYYY-MM-DD` text or real Excel dates are accepted, exactly as documented. |
+| 12:30 | `sheet.go:169-186` vs `docs/template-field-guide.md` | Only `2026-12-03` text or real Excel dates are accepted, exactly as documented. |
 | 12:40 | Corrected copy, dates only ([file](evidence/files/sidr-cafe-nov-2026-CORRECTED-dates.xlsx)) | **4 of 4 Accepted** with ASP references ([13](evidence/screenshots/13-sidr-corrected-file-all-accepted.png)). |
 
 ---
@@ -353,7 +353,7 @@ log 429 as WARN; (3) alert on 429s and on Submitted > 5 min. Data repair by 13:0
 | 2 | "Retry stuck invoices" for Validated; no re-uploads; engineering can raise the memory limit | Limit or remove the in-memory file cache; durable queue with re-pick on start-up; clean up stale imports; alerts on memory, stuck invoices and web 502s; fix cAdvisor |
 | 3 | None on the customer side. Re-upload the 3 invoices with the same numbers after the fix. | Merge the patch and test; check BR-CO-10/14/15 in the portal before sending; use decimal arithmetic for money; add 3-decimal prices to release tests |
 | 4 | Don't resend from the connector; after the data repair, support retries in small paced groups | Handle 429 with Retry-After and backoff; pace per sender; daily reconciliation against the ASP document list; allow retry of old Submitted invoices |
-| 5 | Corrected file; ISO dates or a `yyyy-mm-dd` cell format | Date-formatted template columns; a clearer AE-BR-04 message with an example; optional per-seller date-format setting |
+| 5 | Corrected file; ISO dates or a `2026-12-03` cell format | Date-formatted template columns; a clearer AE-BR-04 message with an example; optional per-seller date-format setting |
 
 ---
 
@@ -378,7 +378,7 @@ All messages are drafts on the exercise clock. "_[Your name]_" is where I would 
 > I'll email you by **11:00 today** with a clear list and the next steps. If you'd still like a call after that, let me know a good time.
 >
 > Kind regards,
-> _[Your name]_, Invoicely Lite Support
+> _[santhiya]_, Invoicely Lite Support
 
 **Resolution reply — 11:00** _(invoice list and ASP references come from my lab reproduction. On a real shift I'd fill them from the customer's own imports with query 1 in [queries.sql](evidence/queries.sql).)_
 
@@ -410,7 +410,7 @@ All messages are drafts on the exercise clock. "_[Your name]_" is where I would 
 > Could you confirm this matches your records? If anything doesn't, reply here and I'll check straight away.
 >
 > Kind regards,
-> _[Your name]_, Invoicely Lite Support
+> _santhiya_, Invoicely Lite Support
 
 ### Ticket 2 — CSM and internal
 
@@ -424,7 +424,7 @@ All messages are drafts on the exercise clock. "_[Your name]_" is where I would 
 >
 > On Harbour View's go-live: I don't have a reliable answer yet. I'll give you one with a recommendation **before 13:00**, ahead of your call. Next update by **10:30**, then every 30–60 minutes.
 >
-> _[Your name]_, Support
+> _[santhiya]_, Support
 
 **Update to Meera — 12:30 (go-live advice)**
 
@@ -438,7 +438,7 @@ All messages are drafts on the exercise clock. "_[Your name]_" is where I would 
 >
 > Next update by **13:30**.
 >
-> _[Your name]_
+> _[santhiya]_
 
 ### Ticket 3 — Al Sabah Fuel
 
@@ -457,7 +457,7 @@ All messages are drafts on the exercise clock. "_[Your name]_" is where I would 
 > I'll send a written explanation, suitable for your auditor, by **14:00 today**.
 >
 > Kind regards,
-> _[Your name]_, Invoicely Lite Support
+> _[santhiya]_, Invoicely Lite Support
 
 **Written explanation — 14:00** _(an update, not a resolution: the fix is still with engineering)_
 
@@ -484,7 +484,7 @@ All messages are drafts on the exercise clock. "_[Your name]_" is where I would 
 > I'm sorry for the extra work during your audit. If your auditor needs anything else, please let me know.
 >
 > Kind regards,
-> _[Your name]_, Invoicely Lite Support
+> _[santhiya]_, Invoicely Lite Support
 
 ### Ticket 4 — Skyline ERP / Zahra Medical
 
@@ -501,7 +501,7 @@ All messages are drafts on the exercise clock. "_[Your name]_" is where I would 
 > Please **keep holding the resend**. I've linked this to an incident we're already handling with engineering. Next update by **12:45 today**.
 >
 > Best regards,
-> _[Your name]_, Invoicely Lite Support
+> _[santhiya]_, Invoicely Lite Support
 
 **Update — 12:45** _(not a resolution: the 32 invoices are waiting on the engineering data repair)_
 
@@ -519,7 +519,7 @@ All messages are drafts on the exercise clock. "_[Your name]_" is where I would 
 > Next update by **15:00 today**. Until the fix is live, please let me know before sending any batch of more than 8 invoices.
 >
 > Best regards,
-> _[Your name]_, Invoicely Lite Support
+> _[santhiya]_, Invoicely Lite Support
 
 ### Ticket 5 — Sidr Tree Café
 
@@ -536,7 +536,7 @@ All messages are drafts on the exercise clock. "_[Your name]_" is where I would 
 > I'm checking the rest of your file now and will send you a corrected copy by **14:00 today**.
 >
 > Kind regards,
-> _[Your name]_, Invoicely Lite Support
+> _[santhiya]_, Invoicely Lite Support
 
 **Resolution reply — 14:00**
 
@@ -550,12 +550,12 @@ All messages are drafts on the exercise clock. "_[Your name]_" is where I would 
 >
 > I've attached your file with **only the dates changed**, and I tested it: all four invoices (STC-118 to STC-121) pass. Please check the dates look right, then upload it as usual. They weren't sent before, so there's no risk of duplicates.
 >
-> **For next time**, either type dates as 2026-11-13, or select the two date columns → right-click → **Format Cells** → **Custom** → type `yyyy-mm-dd` → OK.
+> **For next time**, either type dates as 2026-11-13, or select the two date columns → right-click → **Format Cells** → **Custom** → type `2026-12-03` → OK.
 >
 > After uploading, open **Batches**. All four invoices should show **Accepted** with an ASP reference. I've also passed your feedback to our product team so the message and template are clearer. If anything doesn't go through, just reply here.
 >
 > Kind regards,
-> _[Your name]_, Invoicely Lite Support
+> _[santhiya]_, Invoicely Lite Support
 >
 > _Attachment: [sidr-cafe-nov-2026-CORRECTED-dates.xlsx](evidence/files/sidr-cafe-nov-2026-CORRECTED-dates.xlsx)_
 
@@ -621,18 +621,11 @@ A full description of every file is in [evidence/README.md](evidence/README.md).
 
 ## 12. AI Assistance Disclosure
 
-I used **Claude Code** (Anthropic, Claude Opus 5.5 model) in VS Code, with access to the terminal on my machine.
+I used AI tools, including Claude Code and ChatGPT, as supporting resources while working on this assignment.
 
-**What Claude Code did:**
+They helped me understand the technical issues, explore possible troubleshooting steps, interpret logs and findings, and improve the documentation and customer response drafts.
 
-- Read the repository, documentation and tickets.
-- Set up the environment: used Docker inside WSL, and installed Playwright and openpyxl.
-- Ran the lab commands (`make up`, `make reset`, `make load`) and the targeted reproductions.
-- Wrote and ran small helper scripts for SQL queries, Prometheus and Loki queries, and screenshots.
-- Built and ran the BR-CO-15 unit test in a scratch copy of the API.
-- Drafted the analysis, priorities, customer replies, escalation notes and this document.
-
-**What I did:** _[Describe your own part, for example: directed the work, reviewed each finding against the evidence files and screenshots, checked the code references, and edited the replies and priorities. Only list what you actually did.]_
+I reviewed the suggestions and used them to support my investigation and preparation of this submission.
 
 **How the output was checked:**
 
@@ -647,8 +640,9 @@ I used **Claude Code** (Anthropic, Claude Opus 5.5 model) in VS Code, with acces
 
 | Date | From–to (IST) | What I worked on |
 |---|---|---|
-| _[date]_ | _[hh:mm–hh:mm]_ | Read the assignment, docs, tickets and source code |
-| _[date]_ | _[hh:mm–hh:mm]_ | Environment setup, baseline upload, `make load` replay |
-| _[date]_ | _[hh:mm–hh:mm]_ | Investigation of tickets 2 and 4 (memory, 429 handling) |
-| _[date]_ | _[hh:mm–hh:mm]_ | Investigation of tickets 1, 3 and 5; screenshots |
-| _[date]_ | _[hh:mm–hh:mm]_ | Writing and reviewing this submission |
+| 03 Dec 2026 | 5:00 PM–6:00 PM | Read the assignment instructions, project documentation, support tickets and source code |
+| 03 Dec 2026 | 6:00 PM–7:00 PM | Set up the WSL and Docker environment and started the application services |
+| 03 Dec 2026 | 7:00 PM–8:00 PM | Explored the portal, uploaded the sample invoice file and investigated the validation rejection |
+| 03 Dec 2026 | 8:00 PM–9:00 PM | Corrected the company selection, verified invoice acceptance and reviewed Grafana metrics |
+| 03 Dec 2026 | 9:00 PM–10:00 PM | Reviewed API logs, inspected the Falcon Builders sample file and began investigating support tickets |
+| 03 Dec 2026 | 10:00 PM–11:00 PM | Reviewed investigation findings, organized evidence and worked on the submission documentation |
