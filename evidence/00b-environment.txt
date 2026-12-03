@@ -1,0 +1,26 @@
+# Evidence 00b - environment used for the reproduction
+Host: Windows 11 (build 22000), Docker Engine inside WSL2 Ubuntu (commands run as WSL root because the WSL user is not in the docker group)
+PRETTY_NAME="Ubuntu 22.04.5 LTS"
+WSL kernel: 5.10.16.3-microsoft-standard-WSL2
+Docker Engine 29.10.1
+Docker Compose version v5.8.1
+CPUs=4 Memory=4015321088 bytes
+GNU Make 4.3
+
+## docker compose ps
+SERVICE      IMAGE                             STATUS
+alloy        grafana/alloy:v1.21.3             Up 29 minutes
+api          invoicely-lite-api                Up 21 minutes (healthy)
+asp-mock     invoicely-lite-asp-mock           Up 29 minutes (healthy)
+cadvisor     ghcr.io/google/cadvisor:v0.60.6   Up 29 minutes (healthy)
+grafana      grafana/grafana:13.2.6            Up 2 minutes
+loki         grafana/loki:3.7.9                Up 29 minutes
+postgres     postgres:16.15-alpine3.23         Up 29 minutes (healthy)
+prometheus   prom/prometheus:v3.16.0           Up 29 minutes
+web          invoicely-lite-web                Up 29 minutes (healthy)
+
+Note: cAdvisor in this WSL setup only exports the root cgroup, so the Grafana 'Containers' panels show No data.
+Container memory/restart evidence was taken from docker inspect/events, kernel dmesg and the api's own process_*/go_* metrics instead.
+
+Lab artefact (not part of the incidents): grafana was OOM-killed twice at ~20:01Z and ~20:04Z (384 MiB limit) while I rendered
+full-dashboard screenshots with a headless browser. dmesg: "Memory cgroup out of memory: Killed process ... (grafana)". It recovered by itself.

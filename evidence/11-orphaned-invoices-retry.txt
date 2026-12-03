@@ -1,0 +1,21 @@
+# Evidence 11 - Orphaned invoices after the API restarts, and what 'Retry' can / cannot recover
+
+-- Q1. Harbour View (seller 3) batches holding Validated or Parsed invoices (left behind by the OOM restarts)
+                  id                  |       filename       | import_status | created_utc | validated | parsed | submitted 
+--------------------------------------+----------------------+---------------+-------------+-----------+--------+-----------
+ 39300b8a-be00-421e-b8fb-c634a958434c | hvh-morning-70.xlsx  | Processing    | 19:41:35    |         5 |      1 |         0
+ ceb982ae-6c5d-4f81-9734-5790dcf89f41 | hvh-morning-74.xlsx  | Processing    | 19:41:37    |         0 |      6 |         0
+ 8d1757f0-59d7-45cb-aa31-0efcb4527dfd | hvh-morning-170.xlsx | Processing    | 19:42:05    |         2 |      4 |         0
+(3 rows)
+
+
+## Batch 39300b8a-be00-421e-b8fb-c634a958434c before retry: {Parsed: 1, Validated: 5}
+POST /v1/imports/39300b8a-be00-421e-b8fb-c634a958434c/retry -> HTTP 200 {'requeued': 5}
+## Batch 39300b8a-be00-421e-b8fb-c634a958434c 5 s after retry: {Accepted: 5, Parsed: 1}
+   -> Validated invoices are recovered by 'Retry stuck invoices'. Submitted ones (429-orphaned) are NOT.
+
+## Batch 39300b8a-be00-421e-b8fb-c634a958434c (import status Processing): {Accepted: 5, Parsed: 1}
+POST /v1/imports/39300b8a-be00-421e-b8fb-c634a958434c/retry -> HTTP 200 {'requeued': 0}
+POST /v1/invoices/e23efc90-e717-43e4-a3e1-9ef5c63e977d/retry (HVH-1116-HIL5-070-06) -> HTTP 409 {'error': 'only invoices in status Validated or Failed can be retried (current status: Parsed)'}
+   -> Parsed invoices of a batch killed mid-import can never be retried, and (store.go:298-307 ExistingStatus only excludes 'Rejected')
+      they block a re-upload of the same invoice numbers with AE-BR-09 '... already exists ... with status 'Parsed''. Needs an engineering data fix.

@@ -1,0 +1,41 @@
+# Evidence 06 - Al Sabah BR-CO-15: what the portal sent to the ASP (payload totals in the invoices table)
+
+-- Q1. Al Sabah (seller 4) invoices from the replay: totals stored vs the BR-CO-15 identity
+   invoice_number   |  status  | rejected_by | ibt109_excl_vat | ibt110_vat | ibt112_sent | ibt109_plus_ibt110 | diff  |   rule   
+--------------------+----------+-------------+-----------------+------------+-------------+--------------------+-------+----------
+ ASF-2611-0041-HIL5 | Accepted |             |        13749.75 |     687.49 |    14437.24 |           14437.24 |  0.00 | 
+ ASF-2611-0042-HIL5 | Rejected | asp         |        14307.08 |     715.35 |    15022.42 |           15022.43 | -0.01 | BR-CO-15
+ ASF-2611-0043-HIL5 | Accepted |             |           18684 |      934.2 |     19618.2 |            19618.2 |   0.0 | 
+ ASF-2611-0044-HIL5 | Rejected | asp         |        11254.84 |     562.75 |    11817.57 |           11817.59 | -0.02 | BR-CO-15
+ ASF-2611-0045-HIL5 | Accepted |             |         11283.3 |     564.17 |    11847.47 |           11847.47 |  0.00 | 
+ ASF-2611-0046-HIL5 | Rejected | asp         |          5343.8 |      267.2 |     5610.99 |             5611.0 | -0.01 | BR-CO-15
+(6 rows)
+
+-- Q2. ASP error message stored for the rejected Al Sabah invoices
+   invoice_number   |                                                                             asp_message                                                                              
+--------------------+----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ ASF-2611-0042-HIL5 | Invoice total amount with VAT (IBT-112) must equal Invoice total amount without VAT (IBT-109) + Invoice total VAT amount (IBT-110). Got 15022.42, expected 15022.43.
+ ASF-2611-0044-HIL5 | Invoice total amount with VAT (IBT-112) must equal Invoice total amount without VAT (IBT-109) + Invoice total VAT amount (IBT-110). Got 11817.57, expected 11817.59.
+ ASF-2611-0046-HIL5 | Invoice total amount with VAT (IBT-112) must equal Invoice total amount without VAT (IBT-109) + Invoice total VAT amount (IBT-110). Got 5610.99, expected 5611.00.
+(3 rows)
+
+-- Q3. Line level: file values (qty, price, line net) and line VAT for the rejected invoices
+   invoice_number   | line | qty  | price | qty_x_price_unrounded | line_net_in_file | line_vat 
+--------------------+------+------+-------+-----------------------+------------------+----------
+ ASF-2611-0042-HIL5 | 1    | 3125 | 2.917 |              9115.625 |          9115.63 |   455.78
+ ASF-2611-0042-HIL5 | 2    | 1837 | 2.585 |              4748.645 |          4748.65 |   237.43
+ ASF-2611-0042-HIL5 | 3    |   24 | 18.45 |                442.80 |            442.8 |    22.14
+ ASF-2611-0044-HIL5 | 1    | 2275 | 2.917 |              6636.175 |          6636.18 |   331.81
+ ASF-2611-0044-HIL5 | 2    | 1365 | 2.585 |              3528.525 |          3528.53 |   176.43
+ ASF-2611-0044-HIL5 | 3    |  415 | 1.275 |               529.125 |           529.13 |    26.46
+ ASF-2611-0044-HIL5 | 4    |   12 | 46.75 |                561.00 |              561 |    28.05
+ ASF-2611-0046-HIL5 | 1    | 1512 | 2.917 |              4410.504 |           4410.5 |   220.53
+ ASF-2611-0046-HIL5 | 2    |  732 | 1.275 |               933.300 |            933.3 |    46.67
+(9 rows)
+
+
+## asp-mock log: BR-CO-15 rejections for sender 0235:1005362841 (Al Sabah)
+LogQL: {service="asp-mock"} |= "document rejected" |= "0235:1005362841"
+19:39:08.320Z {"time":"2026-12-03T19:39:08.31955135Z","level":"INFO","msg":"document rejected","message_id":"775881e6-a507-4742-a9d7-4fccf2e96104","sender":"0235:1005362841","invoice_number":"ASF-2611-0044-HIL5","rule":"BR-CO-15","error":"Invoice total amount with VAT (IBT-112) must equal Invoice total amount without VAT (IBT-109) + Invoice total VAT amount (IBT-110). Got 11817.57, expected 11817.59."}
+19:39:08.329Z {"time":"2026-12-03T19:39:08.318465852Z","level":"INFO","msg":"document rejected","message_id":"8909e2b4-159a-4a1d-856e-f06f4ed9899f","sender":"0235:1005362841","invoice_number":"ASF-2611-0042-HIL5","rule":"BR-CO-15","error":"Invoice total amount with VAT (IBT-112) must equal Invoice total amount without VAT (IBT-109) + Invoice total VAT amount (IBT-110). Got 15022.42, expected 15022.43."}
+19:39:08.335Z {"time":"2026-12-03T19:39:08.335696973Z","level":"INFO","msg":"document rejected","message_id":"f4a42322-952b-4cbc-92d4-7976e76d23e7","sender":"0235:1005362841","invoice_number":"ASF-2611-0046-HIL5","rule":"BR-CO-15","error":"Invoice total amount with VAT (IBT-112) must equal Invoice total amount without VAT (IBT-109) + Invoice total VAT amount (IBT-110). Got 5610.99, expected 5611.00."}

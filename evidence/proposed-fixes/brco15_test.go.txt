@@ -1,0 +1,35 @@
+package pint
+
+import (
+	"math"
+	"testing"
+)
+
+// Al Sabah November lines exactly as in samples/al-sabah-fuel-nov-2026.xlsx (qty, price, line net in file).
+var alSabah = map[string][][3]float64{
+	"ASF-2611-0041": {{4850, 2.835, 13749.75}},
+	"ASF-2611-0042": {{3125, 2.917, 9115.63}, {1837, 2.585, 4748.65}, {24, 18.45, 442.8}},
+	"ASF-2611-0043": {{6200, 2.835, 17577}, {60, 18.45, 1107}},
+	"ASF-2611-0044": {{2275, 2.917, 6636.18}, {1365, 2.585, 3528.53}, {415, 1.275, 529.13}, {12, 46.75, 561}},
+	"ASF-2611-0045": {{3980, 2.835, 11283.3}},
+	"ASF-2611-0046": {{1512, 2.917, 4410.5}, {732, 1.275, 933.3}},
+}
+
+// same as asp-mock: cents(v) = int64(math.Round(v*100))
+func cents(v float64) int64 { return int64(math.Round(v * 100)) }
+
+// TestBRCO15 checks the identity the ASP enforces: IBT-112 == IBT-109 + IBT-110 (in cents).
+func TestBRCO15(t *testing.T) {
+	for n, rows := range alSabah {
+		var lines []Line
+		for _, r := range rows {
+			lines = append(lines, Line{Quantity: r[0], UnitPrice: r[1], NetAmount: r[2], VATCategory: "S", VATRate: 5, VATAmount: round2(r[2] * 5 / 100)})
+		}
+		_, tot := computeTotals(lines)
+		if cents(tot.TaxInclusiveAmount) != cents(tot.TaxExclusiveAmount)+cents(tot.TaxAmount) {
+			t.Errorf("%s: IBT-112=%.2f but IBT-109+IBT-110=%.2f+%.2f=%.2f  -> BR-CO-15", n, tot.TaxInclusiveAmount, tot.TaxExclusiveAmount, tot.TaxAmount, round2(tot.TaxExclusiveAmount+tot.TaxAmount))
+		} else {
+			t.Logf("%s: IBT-112=%.2f = %.2f + %.2f  ok", n, tot.TaxInclusiveAmount, tot.TaxExclusiveAmount, tot.TaxAmount)
+		}
+	}
+}

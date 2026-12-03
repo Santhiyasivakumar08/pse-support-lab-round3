@@ -1,0 +1,19 @@
+node_modules/
+.next/
+*.tsbuildinfo
+.DS_Store
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials.json
+secrets.json
+
+# Local database and backup files
+*.sqlite
+*.db
+*.dump
+*.bak

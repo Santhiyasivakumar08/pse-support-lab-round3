@@ -1,0 +1,39 @@
+--- a/services/api/internal/pint/pint.go
++++ b/services/api/internal/pint/pint.go
+@@ -156,7 +156,7 @@
+ // computeTotals builds the VAT breakdown and document totals.
+ func computeTotals(lines []Line) ([]TaxSubtotal, Totals) {
+ 	byCategory := map[string]*TaxSubtotal{}
+-	var net, vat, gross float64
++	var net, vat float64
+ 	for _, l := range lines {
+ 		s, ok := byCategory[l.VATCategory]
+ 		if !ok {
+@@ -168,7 +168,6 @@
+ 
+ 		net += l.NetAmount
+ 		vat += l.VATAmount
+-		gross += l.Quantity * l.UnitPrice * (1 + l.VATRate/100)
+ 	}
+ 	subtotals := make([]TaxSubtotal, 0, len(byCategory))
+ 	for _, s := range byCategory {
+@@ -177,11 +176,14 @@
+ 		subtotals = append(subtotals, *s)
+ 	}
+ 	sort.Slice(subtotals, func(i, j int) bool { return subtotals[i].Category < subtotals[j].Category })
++	// IBT-112 must be derived from the rounded document totals (BR-CO-15: IBT-112 = IBT-109 + IBT-110),
++	// not recomputed from unrounded quantity x price.
++	taxExclusive, taxAmount := round2(net), round2(vat)
+ 	return subtotals, Totals{
+-		LineExtensionAmount: round2(net),
+-		TaxExclusiveAmount:  round2(net),
+-		TaxAmount:           round2(vat),
+-		TaxInclusiveAmount:  round2(gross),
+-		PayableAmount:       round2(gross),
++		LineExtensionAmount: taxExclusive,
++		TaxExclusiveAmount:  taxExclusive,
++		TaxAmount:           taxAmount,
++		TaxInclusiveAmount:  round2(taxExclusive + taxAmount),
++		PayableAmount:       round2(taxExclusive + taxAmount),
+ 	}
+ }

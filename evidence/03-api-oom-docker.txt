@@ -1,0 +1,93 @@
+# Evidence 03 - api container killed by the kernel OOM killer during `make load`
+# (collected in WSL as root; dmesg -T wall clock is skewed in WSL, use the docker events UTC times)
+
+### docker inspect api (restart count / OOM flag / last exit)
+name=/invoicely-lite-api-1 restartCount=2 startedAt=2026-12-03T19:42:06.742931045Z OOMKilled=false exitCode=0 memLimit=134217728 memSwap=134217728
+
+### docker events for api container (die / oom / restart) during the load
+19:41:38Z oom exitCode=
+19:41:38Z die exitCode=137
+19:41:39Z start exitCode=
+19:42:06Z oom exitCode=
+19:42:06Z die exitCode=137
+19:42:07Z start exitCode=
+
+### kernel OOM-killer messages
+[Fri Dec  4 01:11:37 2026] api invoked oom-killer: gfp_mask=0x400dc0(GFP_KERNEL_ACCOUNT|__GFP_ZERO), order=0, oom_score_adj=0
+[Fri Dec  4 01:11:37 2026] oom-kill:constraint=CONSTRAINT_MEMCG,nodemask=(null),cpuset=db41bd9ef5e58f82348c4a0d65e30388da0cd4cfbd7476452d4b57d059b801d7,mems_allowed=0,oom_memcg=/docker/db41bd9ef5e58f82348c4a0d65e30388da0cd4cfbd7476452d4b57d059b801d7,task_memcg=/docker/db41bd9ef5e58f82348c4a0d65e30388da0cd4cfbd7476452d4b57d059b801d7,task=api,pid=2601,uid=10001
+[Fri Dec  4 01:11:37 2026] Memory cgroup out of memory: Killed process 2601 (api) total-vm:1408792kB, anon-rss:129764kB, file-rss:6384kB, shmem-rss:0kB, UID:10001 pgtables:372kB oom_score_adj:0
+[Fri Dec  4 01:12:05 2026] api invoked oom-killer: gfp_mask=0xcc0(GFP_KERNEL), order=0, oom_score_adj=0
+[Fri Dec  4 01:12:05 2026] oom-kill:constraint=CONSTRAINT_MEMCG,nodemask=(null),cpuset=db41bd9ef5e58f82348c4a0d65e30388da0cd4cfbd7476452d4b57d059b801d7,mems_allowed=0,oom_memcg=/docker/db41bd9ef5e58f82348c4a0d65e30388da0cd4cfbd7476452d4b57d059b801d7,task_memcg=/docker/db41bd9ef5e58f82348c4a0d65e30388da0cd4cfbd7476452d4b57d059b801d7,task=api,pid=9106,uid=10001
+[Fri Dec  4 01:12:05 2026] Memory cgroup out of memory: Killed process 9106 (api) total-vm:1408792kB, anon-rss:129748kB, file-rss:7204kB, shmem-rss:0kB, UID:10001 pgtables:372kB oom_score_adj:0
+
+### docker compose ps
+SERVICE      STATUS
+alloy        Up 6 minutes
+api          Up 52 seconds (healthy)
+asp-mock     Up 6 minutes (healthy)
+cadvisor     Up 6 minutes (healthy)
+grafana      Up 6 minutes
+loki         Up 6 minutes
+postgres     Up 6 minutes (healthy)
+prometheus   Up 6 minutes
+web          Up 6 minutes (healthy)
+
+## api logs around the two OOM kills (19:41:38Z and 19:42:06Z): last lines written before each kill, then the restart
+LogQL: {service="api"}  (lines between 19:41:30 and 19:42:12)
+19:41:36.247Z {"time":"2026-12-03T19:41:36.247066148Z","level":"INFO","msg":"import completed","import_id":"8368e680-8442-40e2-a47f-6e8861da872a","seller_id":8,"filename":"zpl-morning-64.xlsx","rows":12,"invoices":6,"validated":6,"rejected":0,"duration_ms":2493}
+19:41:36.262Z {"time":"2026-12-03T19:41:36.261924953Z","level":"INFO","msg":"import received","import_id":"556a1a9a-723c-4941-9470-235ba174ce24","seller_id":8,"filename":"zpl-morning-72.xlsx","bytes":95720}
+19:41:37.609Z {"time":"2026-12-03T19:41:37.609379986Z","level":"INFO","msg":"import completed","import_id":"a42e67f0-df7f-40c8-82ba-d44789cdbf21","seller_id":1,"filename":"dpt-morning-65.xlsx","rows":12,"invoices":6,"validated":6,"rejected":0,"duration_ms":2484}
+19:41:37.622Z {"time":"2026-12-03T19:41:37.622248122Z","level":"INFO","msg":"import received","import_id":"889b7c48-88ba-4f1d-acfc-613620d3ca19","seller_id":1,"filename":"dpt-morning-73.xlsx","bytes":95683}
+19:41:37.731Z {"time":"2026-12-03T19:41:37.731791262Z","level":"INFO","msg":"import completed","import_id":"308f99b4-33bd-4e49-b9b2-dd355e92449a","seller_id":3,"filename":"hvh-morning-66.xlsx","rows":12,"invoices":6,"validated":6,"rejected":0,"duration_ms":2450}
+19:41:37.791Z {"time":"2026-12-03T19:41:37.791357257Z","level":"INFO","msg":"import received","import_id":"ceb982ae-6c5d-4f81-9734-5790dcf89f41","seller_id":3,"filename":"hvh-morning-74.xlsx","bytes":95765}
+19:41:37.898Z {"time":"2026-12-03T19:41:37.89851464Z","level":"INFO","msg":"import completed","import_id":"9754ef28-73e7-4995-a5f2-45098dfe6ebe","seller_id":7,"filename":"pce-morning-67.xlsx","rows":12,"invoices":6,"validated":6,"rejected":0,"duration_ms":2483}
+19:41:37.910Z {"time":"2026-12-03T19:41:37.910717433Z","level":"INFO","msg":"import received","import_id":"9fcb1c36-663e-4ae5-a3a4-91603ce24635","seller_id":7,"filename":"pce-morning-75.xlsx","bytes":95779}
+19:41:38.012Z {"time":"2026-12-03T19:41:38.012149273Z","level":"INFO","msg":"import completed","import_id":"a516c6a7-ecc8-4e0d-9a35-91ebba677b5c","seller_id":8,"filename":"zpl-morning-68.xlsx","rows":12,"invoices":6,"validated":6,"rejected":0,"duration_ms":2465}
+19:41:38.044Z {"time":"2026-12-03T19:41:38.043985665Z","level":"INFO","msg":"import received","import_id":"eee6055f-c5f8-451d-b7d6-13f819a3a35c","seller_id":8,"filename":"zpl-morning-76.xlsx","bytes":95762}
+19:41:38.116Z {"time":"2026-12-03T19:41:38.116622159Z","level":"INFO","msg":"import completed","import_id":"c13484a4-cbd8-4d35-a583-23050d245841","seller_id":1,"filename":"dpt-morning-69.xlsx","rows":12,"invoices":6,"validated":6,"rejected":0,"duration_ms":2468}
+19:41:39.691Z {"time":"2026-12-03T19:41:39.691194317Z","level":"INFO","msg":"api starting","addr":":8080","asp_url":"http://asp-mock:8090"}
+19:41:39.710Z {"time":"2026-12-03T19:41:39.710771474Z","level":"INFO","msg":"submission workers started","workers":4}
+19:41:39.712Z {"time":"2026-12-03T19:41:39.712509798Z","level":"INFO","msg":"api listening","addr":":8080"}
+19:41:39.857Z {"time":"2026-12-03T19:41:39.857686693Z","level":"INFO","msg":"import received","import_id":"167f6c22-8a47-4f64-84d3-d93bb4110436","seller_id":1,"filename":"dpt-morning-89.xlsx","bytes":95720}
+19:41:39.960Z {"time":"2026-12-03T19:41:39.960627033Z","level":"INFO","msg":"import received","import_id":"3ee917d5-26d3-4c63-8c3d-e9025aff5a9f","seller_id":3,"filename":"hvh-morning-90.xlsx","bytes":95834}
+19:41:40.101Z {"time":"2026-12-03T19:41:40.101779549Z","level":"INFO","msg":"import received","import_id":"c1d7a9db-1185-47c6-90be-19a4f4934aae","seller_id":7,"filename":"pce-morning-91.xlsx","bytes":95816}
+19:41:40.276Z {"time":"2026-12-03T19:41:40.265963111Z","level":"INFO","msg":"import received","import_id":"5c07bdd7-5edc-41ad-a3cf-cd1414d1059d","seller_id":8,"filename":"zpl-morning-92.xlsx","bytes":95786}
+19:41:40.416Z {"time":"2026-12-03T19:41:40.4165275Z","level":"INFO","msg":"import received","import_id":"54f57e77-8c5b-443c-992f-cced74d6fc30","seller_id":1,"filename":"dpt-morning-93.xlsx","bytes":95790}
+19:41:40.528Z {"time":"2026-12-03T19:41:40.528017437Z","level":"INFO","msg":"import received","import_id":"3d8acf54-020c-4ec7-b9a3-d2593a600e7d","seller_id":3,"filename":"hvh-morning-94.xlsx","bytes":95729}
+19:41:40.637Z {"time":"2026-12-03T19:41:40.637448378Z","level":"INFO","msg":"import received","import_id":"d2b74b25-c0a7-42fb-8e9a-a81b6c06b98f","seller_id":7,"filename":"pce-morning-95.xlsx","bytes":95719}
+19:41:40.748Z {"time":"2026-12-03T19:41:40.748121208Z","level":"INFO","msg":"import received","import_id":"88e4bb6e-84b9-490c-8871-a8a94f5f5110","seller_id":8,"filename":"zpl-morning-96.xlsx","bytes":95754}
+19:42:04.855Z {"time":"2026-12-03T19:42:04.855542422Z","level":"INFO","msg":"import completed","import_id":"1c512172-1805-4885-b1aa-0790bacb0ff2","seller_id":1,"filename":"dpt-morning-161.xlsx","rows":12,"invoices":6,"validated":6,"rejected":0,"duration_ms":2474}
+19:42:04.878Z {"time":"2026-12-03T19:42:04.878387403Z","level":"INFO","msg":"import received","import_id":"4a6a50b1-656e-450e-95bf-2ed3a56ced06","seller_id":1,"filename":"dpt-morning-169.xlsx","bytes":95855}
+19:42:05.052Z {"time":"2026-12-03T19:42:05.046738163Z","level":"INFO","msg":"import completed","import_id":"25614d51-2896-4795-8aea-85c572723822","seller_id":3,"filename":"hvh-morning-162.xlsx","rows":12,"invoices":6,"validated":6,"rejected":0,"duration_ms":2486}
+19:42:05.066Z {"time":"2026-12-03T19:42:05.066631296Z","level":"INFO","msg":"import received","import_id":"8d1757f0-59d7-45cb-aa31-0efcb4527dfd","seller_id":3,"filename":"hvh-morning-170.xlsx","bytes":95716}
+19:42:05.281Z {"time":"2026-12-03T19:42:05.281084527Z","level":"INFO","msg":"import completed","import_id":"d1d2cba7-08cf-442f-9290-778aff93754e","seller_id":7,"filename":"pce-morning-163.xlsx","rows":12,"invoices":6,"validated":6,"rejected":0,"duration_ms":2523}
+19:42:05.292Z {"time":"2026-12-03T19:42:05.291996073Z","level":"INFO","msg":"import received","import_id":"197c079b-1e80-485e-89cc-64a9d28b8ab1","seller_id":7,"filename":"pce-morning-171.xlsx","bytes":95755}
+19:42:05.564Z {"time":"2026-12-03T19:42:05.564335254Z","level":"INFO","msg":"import completed","import_id":"c52c3472-d769-456c-b821-475ffa61308f","seller_id":8,"filename":"zpl-morning-164.xlsx","rows":12,"invoices":6,"validated":6,"rejected":0,"duration_ms":2469}
+19:42:05.583Z {"time":"2026-12-03T19:42:05.583074609Z","level":"INFO","msg":"import received","import_id":"600ed0c5-ad68-44f1-9d46-7257061e4ef1","seller_id":8,"filename":"zpl-morning-172.xlsx","bytes":95808}
+19:42:05.709Z {"time":"2026-12-03T19:42:05.709706313Z","level":"INFO","msg":"import completed","import_id":"2de61265-b39a-4765-820e-2bb693a51248","seller_id":1,"filename":"dpt-morning-165.xlsx","rows":12,"invoices":6,"validated":6,"rejected":0,"duration_ms":2478}
+19:42:05.715Z {"time":"2026-12-03T19:42:05.715164629Z","level":"INFO","msg":"import received","import_id":"822d95ab-bab8-4999-9ad0-9351f9a78711","seller_id":1,"filename":"dpt-morning-173.xlsx","bytes":95783}
+19:42:05.933Z {"time":"2026-12-03T19:42:05.933778719Z","level":"INFO","msg":"import completed","import_id":"da90368b-bf8b-40d1-a576-4d372e431efb","seller_id":3,"filename":"hvh-morning-166.xlsx","rows":12,"invoices":6,"validated":6,"rejected":0,"duration_ms":2466}
+19:42:05.963Z {"time":"2026-12-03T19:42:05.962869587Z","level":"INFO","msg":"import received","import_id":"209c9dab-bd89-4c80-aa1d-b2d3753971d7","seller_id":3,"filename":"hvh-morning-174.xlsx","bytes":95730}
+19:42:07.763Z {"time":"2026-12-03T19:42:07.763531691Z","level":"INFO","msg":"api starting","addr":":8080","asp_url":"http://asp-mock:8090"}
+19:42:07.784Z {"time":"2026-12-03T19:42:07.78406626Z","level":"INFO","msg":"submission workers started","workers":4}
+19:42:07.784Z {"time":"2026-12-03T19:42:07.784254198Z","level":"INFO","msg":"api listening","addr":":8080"}
+19:42:07.924Z {"time":"2026-12-03T19:42:07.924397413Z","level":"INFO","msg":"import received","import_id":"4a7a3bcb-dbec-42a1-ae0d-22383f036db4","seller_id":3,"filename":"hvh-morning-186.xlsx","bytes":95682}
+19:42:08.046Z {"time":"2026-12-03T19:42:08.046586373Z","level":"INFO","msg":"import received","import_id":"d33942b6-0838-47f8-9b1f-825e3c77f8f3","seller_id":7,"filename":"pce-morning-187.xlsx","bytes":95812}
+19:42:08.168Z {"time":"2026-12-03T19:42:08.168362722Z","level":"INFO","msg":"import received","import_id":"ee581a67-2b53-46be-8215-1d1ed4230a92","seller_id":8,"filename":"zpl-morning-188.xlsx","bytes":95806}
+19:42:08.296Z {"time":"2026-12-03T19:42:08.296404095Z","level":"INFO","msg":"import received","import_id":"13acb1cf-8b35-41d3-ae6e-d3e7842f875c","seller_id":1,"filename":"dpt-morning-189.xlsx","bytes":95746}
+19:42:08.466Z {"time":"2026-12-03T19:42:08.466582504Z","level":"INFO","msg":"import received","import_id":"9ea1b864-9a83-4497-8d95-78fbd7794486","seller_id":3,"filename":"hvh-morning-190.xlsx","bytes":95754}
+19:42:08.592Z {"time":"2026-12-03T19:42:08.592440913Z","level":"INFO","msg":"import received","import_id":"2791ee60-712a-4d9e-836a-e23c73f9f9a4","seller_id":7,"filename":"pce-morning-191.xlsx","bytes":95751}
+19:42:08.712Z {"time":"2026-12-03T19:42:08.712510757Z","level":"INFO","msg":"import received","import_id":"1eaa8e8b-046b-4244-9510-632fab8eb649","seller_id":8,"filename":"zpl-morning-192.xlsx","bytes":95726}
+
+All 'api starting' lines in the window (one per process start):
+19:41:39.691Z {"time":"2026-12-03T19:41:39.691194317Z","level":"INFO","msg":"api starting","addr":":8080","asp_url":"http://asp-mock:8090"}
+19:42:07.763Z {"time":"2026-12-03T19:42:07.763531691Z","level":"INFO","msg":"api starting","addr":":8080","asp_url":"http://asp-mock:8090"}
+19:45:32.438Z {"time":"2026-12-03T19:45:32.437884589Z","level":"INFO","msg":"api starting","addr":":8080","asp_url":"http://asp-mock:8090"}
+
+ERROR-level api lines in the window: 0  (the 429s are logged at INFO, the OOM kill leaves no log line at all)
+
+## Grafana alert rules state (GET http://localhost:3001/api/prometheus/grafana/api/v1/rules) at 19:57:15Z
+  rule 'Invoicely API restarted': state=firing health=ok lastEval=2026-12-03T19:57:10
+     alert state=Alerting activeAt=2026-12-03T19:42:10 value=1e+00
+  rule 'Invoicely API 5xx responses': state=inactive health=ok lastEval=2026-12-03T19:57:10
+     alert state=Normal activeAt=2026-12-03T19:37:10 value=

@@ -1,0 +1,29 @@
+# Evidence 13 - Al Sabah BR-CO-15: unit test of pint.computeTotals with the customer's exact lines
+# Run in a SCRATCH COPY of services/api (repo source NOT modified), inside golang:1.27.4-alpine3.24 (same image as services/api/Dockerfile):
+#   go test -count=1 -v -run TestBRCO15 ./internal/pint/
+# Test file: evidence/proposed-fixes/brco15_test.go.txt   Patch: evidence/proposed-fixes/br-co-15-pint-totals.diff
+
+## BEFORE (current code, pint.go:171 gross += qty*price*(1+rate/100), unrounded)
+=== RUN   TestBRCO15
+    brco15_test.go:30: ASF-2611-0044: IBT-112=11817.57 but IBT-109+IBT-110=11254.84+562.75=11817.59  -> BR-CO-15
+    brco15_test.go:32: ASF-2611-0045: IBT-112=11847.47 = 11283.30 + 564.17  ok
+    brco15_test.go:30: ASF-2611-0046: IBT-112=5610.99 but IBT-109+IBT-110=5343.80+267.20=5611.00  -> BR-CO-15
+    brco15_test.go:32: ASF-2611-0041: IBT-112=14437.24 = 13749.75 + 687.49  ok
+    brco15_test.go:30: ASF-2611-0042: IBT-112=15022.42 but IBT-109+IBT-110=14307.08+715.35=15022.43  -> BR-CO-15
+    brco15_test.go:32: ASF-2611-0043: IBT-112=19618.20 = 18684.00 + 934.20  ok
+--- FAIL: TestBRCO15 (0.00s)
+FAIL
+FAIL	invoicely/api/internal/pint	0.006s
+FAIL
+
+## AFTER (proposed patch: IBT-112 = round2(IBT-109 + IBT-110))
+=== RUN   TestBRCO15
+    brco15_test.go:32: ASF-2611-0044: IBT-112=11817.59 = 11254.84 + 562.75  ok
+    brco15_test.go:32: ASF-2611-0045: IBT-112=11847.47 = 11283.30 + 564.17  ok
+    brco15_test.go:32: ASF-2611-0046: IBT-112=5611.00 = 5343.80 + 267.20  ok
+    brco15_test.go:32: ASF-2611-0041: IBT-112=14437.24 = 13749.75 + 687.49  ok
+    brco15_test.go:32: ASF-2611-0042: IBT-112=15022.43 = 14307.08 + 715.35  ok
+    brco15_test.go:32: ASF-2611-0043: IBT-112=19618.20 = 18684.00 + 934.20  ok
+--- PASS: TestBRCO15 (0.00s)
+PASS
+ok  	invoicely/api/internal/pint	0.007s

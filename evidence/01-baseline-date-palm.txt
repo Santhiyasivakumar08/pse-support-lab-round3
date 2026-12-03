@@ -1,0 +1,21 @@
+# Evidence 01 - Baseline: clean Date Palm upload (seller_id=1)
+Command: curl -F file=@samples/date-palm-nov-2026.xlsx -F seller_id=1 http://localhost:8080/v1/imports
+Result:  HTTP 201 in 2.53 s (real clock 2026-12-03 19:37:14 UTC)
+
+import id: ee787031-3272-4bee-8a85-560b46df92a1  status: Completed  rows/invoices: 12/5  durationMs: 2492
+statusCounts: {'Accepted': 5}
+
+  DPT-2611-001   Accepted  total_incl_vat=      6720  asp_ref=dbafa5bb-695c-4595-a1a6-ca2da996583d
+  DPT-2611-002   Accepted  total_incl_vat=      2583  asp_ref=5972d706-25f1-46ee-bb05-721f82fdb753
+  DPT-2611-003   Accepted  total_incl_vat=      7497  asp_ref=be55f86b-7dff-4071-a788-ef38f902615e
+  DPT-2611-004   Accepted  total_incl_vat=   2266.95  asp_ref=6d2a3ce7-0e41-478d-a51f-47567c4db214
+  DPT-2611-005   Accepted  total_incl_vat=    3351.6  asp_ref=37f20854-eb5a-4eaf-a172-9718ce8de449
+
+## Status history of first invoice (GET /v1/invoices/{id})
+  2026-12-03T19:37:14.121922Z  Parsed    Created from uploaded file
+  2026-12-03T19:37:14.545767Z  Validated Passed portal validation
+  2026-12-03T19:37:16.669045Z  Submitted Sent to ASP
+  2026-12-03T19:37:16.695133Z  Accepted  Accepted by ASP (message id dbafa5bb-695c-4595-a1a6-ca2da996583d)
+
+Observation: 12 rows / 5 invoices parsed+validated in ~2.5 s (≈ 12 participant lookups x 200 ms),
+then all 5 invoices Accepted with an ASP reference within ~1 s. This is 'normal'.

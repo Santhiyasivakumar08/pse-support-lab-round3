@@ -1,0 +1,127 @@
+# Evidence 09 - Falcon Builders reproduction: the same file uploaded 3 times through the portal proxy
+# (customer behaviour: upload, wait, try again, try again). Times are UTC on the real clock.
+
+19:45:44  attempt 1: POST http://localhost:3000/api/imports (seller_id=2, 600 rows)
+19:46:44  attempt 1: response after 60.1s -> HTTP 504 {"error":"Gateway Timeout"}
+19:46:49  attempt 2: POST http://localhost:3000/api/imports (seller_id=2, 600 rows)
+19:47:49  attempt 2: response after 60.0s -> HTTP 504 {"error":"Gateway Timeout"}
+19:47:54  attempt 3: POST http://localhost:3000/api/imports (seller_id=2, 600 rows)
+19:48:54  attempt 3: response after 60.0s -> HTTP 504 {"error":"Gateway Timeout"}
+
+-- Q1. Falcon (seller 2) November invoices across the 3 portal uploads: one row per invoice number
+ invoice_number |                                   upload_1_0945                                   |                                   upload_2_0946                                   |                                   upload_3_0947                                   | times_accepted 
+----------------+-----------------------------------------------------------------------------------+-----------------------------------------------------------------------------------+-----------------------------------------------------------------------------------+----------------
+ FBS-2611-001   | Accepted                                                                          | Rejected (Document number 'FBS-2611-001' already exists for this seller with sta) | Rejected (Document number 'FBS-2611-001' already exists for this seller with sta) |              1
+ FBS-2611-002   | Accepted                                                                          | Rejected (Document number 'FBS-2611-002' already exists for this seller with sta) | Rejected (Document number 'FBS-2611-002' already exists for this seller with sta) |              1
+ FBS-2611-003   | Accepted                                                                          | Rejected (Document number 'FBS-2611-003' already exists for this seller with sta) | Rejected (Document number 'FBS-2611-003' already exists for this seller with sta) |              1
+ FBS-2611-004   | Accepted                                                                          | Rejected (Document number 'FBS-2611-004' already exists for this seller with sta) | Rejected (Document number 'FBS-2611-004' already exists for this seller with sta) |              1
+ FBS-2611-005   | Rejected (Document number 'FBS-2611-005' already exists for this seller with sta) | Rejected (Document number 'FBS-2611-005' already exists for this seller with sta) | Accepted                                                                          |              1
+ FBS-2611-006   | Rejected (Document number 'FBS-2611-006' already exists for this seller with sta) | Rejected (Document number 'FBS-2611-006' already exists for this seller with sta) | Accepted                                                                          |              1
+ FBS-2611-007   | Rejected (Document number 'FBS-2611-007' already exists for this seller with sta) | Rejected (Document number 'FBS-2611-007' already exists for this seller with sta) | Accepted                                                                          |              1
+ FBS-2611-008   | Rejected (Document number 'FBS-2611-008' already exists for this seller with sta) | Rejected (Document number 'FBS-2611-008' already exists for this seller with sta) | Accepted                                                                          |              1
+(8 rows)
+
+-- Q2. Validation timeline: when each invoice of each upload was validated/rejected (invoice_events)
+  at_utc  | upload_no | invoice_number |  status   |                                             detail                                              
+----------+-----------+----------------+-----------+-------------------------------------------------------------------------------------------------
+ 19:45:59 |         1 | FBS-2611-001   | Validated | Passed portal validation
+ 19:46:14 |         1 | FBS-2611-002   | Validated | Passed portal validation
+ 19:46:29 |         1 | FBS-2611-003   | Validated | Passed portal validation
+ 19:46:44 |         1 | FBS-2611-004   | Validated | Passed portal validation
+ 19:46:59 |         1 | FBS-2611-005   | Rejected  | Failed portal validation: AE-BR-09 Document number 'FBS-2611-005' already exists for this selle
+ 19:47:04 |         2 | FBS-2611-001   | Rejected  | Failed portal validation: AE-BR-09 Document number 'FBS-2611-001' already exists for this selle
+ 19:47:15 |         1 | FBS-2611-006   | Rejected  | Failed portal validation: AE-BR-09 Document number 'FBS-2611-006' already exists for this selle
+ 19:47:19 |         2 | FBS-2611-002   | Rejected  | Failed portal validation: AE-BR-09 Document number 'FBS-2611-002' already exists for this selle
+ 19:47:30 |         1 | FBS-2611-007   | Rejected  | Failed portal validation: AE-BR-09 Document number 'FBS-2611-007' already exists for this selle
+ 19:47:34 |         2 | FBS-2611-003   | Rejected  | Failed portal validation: AE-BR-09 Document number 'FBS-2611-003' already exists for this selle
+ 19:47:45 |         1 | FBS-2611-008   | Rejected  | Failed portal validation: AE-BR-09 Document number 'FBS-2611-008' already exists for this selle
+ 19:47:45 |         1 | FBS-2611-004   | Accepted  | Accepted by ASP (message id 4a947642-d1c2-4440-ba87-276a35349b1a)
+ 19:47:45 |         1 | FBS-2611-003   | Accepted  | Accepted by ASP (message id e4cbf946-46e4-414a-92e1-88b458bb0a98)
+ 19:47:45 |         1 | FBS-2611-002   | Accepted  | Accepted by ASP (message id 024d6e79-9649-4ba9-bf44-7bae9140bad5)
+ 19:47:45 |         1 | FBS-2611-001   | Accepted  | Accepted by ASP (message id a557369e-d99a-41ec-b5d0-d254fc6463e6)
+ 19:47:49 |         2 | FBS-2611-004   | Rejected  | Failed portal validation: AE-BR-09 Document number 'FBS-2611-004' already exists for this selle
+ 19:48:04 |         2 | FBS-2611-005   | Rejected  | Failed portal validation: AE-BR-09 Document number 'FBS-2611-005' already exists for this selle
+ 19:48:09 |         3 | FBS-2611-001   | Rejected  | Failed portal validation: AE-BR-09 Document number 'FBS-2611-001' already exists for this selle
+ 19:48:20 |         2 | FBS-2611-006   | Rejected  | Failed portal validation: AE-BR-09 Document number 'FBS-2611-006' already exists for this selle
+ 19:48:24 |         3 | FBS-2611-002   | Rejected  | Failed portal validation: AE-BR-09 Document number 'FBS-2611-002' already exists for this selle
+ 19:48:35 |         2 | FBS-2611-007   | Rejected  | Failed portal validation: AE-BR-09 Document number 'FBS-2611-007' already exists for this selle
+ 19:48:39 |         3 | FBS-2611-003   | Rejected  | Failed portal validation: AE-BR-09 Document number 'FBS-2611-003' already exists for this selle
+ 19:48:50 |         2 | FBS-2611-008   | Rejected  | Failed portal validation: AE-BR-09 Document number 'FBS-2611-008' already exists for this selle
+ 19:48:54 |         3 | FBS-2611-004   | Rejected  | Failed portal validation: AE-BR-09 Document number 'FBS-2611-004' already exists for this selle
+ 19:49:09 |         3 | FBS-2611-005   | Validated | Passed portal validation
+ 19:49:25 |         3 | FBS-2611-006   | Validated | Passed portal validation
+ 19:49:40 |         3 | FBS-2611-007   | Validated | Passed portal validation
+ 19:49:55 |         3 | FBS-2611-008   | Validated | Passed portal validation
+ 19:49:55 |         3 | FBS-2611-007   | Accepted  | Accepted by ASP (message id 0eccce6f-f339-4c68-813c-43a54ceaf721)
+ 19:49:55 |         3 | FBS-2611-005   | Accepted  | Accepted by ASP (message id 86f90a59-ea4c-4c48-87bd-383025ce637c)
+ 19:49:55 |         3 | FBS-2611-008   | Accepted  | Accepted by ASP (message id 51bcd014-cdd3-4d74-a133-8d2059a77548)
+ 19:49:55 |         3 | FBS-2611-006   | Accepted  | Accepted by ASP (message id fef074b4-b002-468c-bb04-ae4eaf80492e)
+(32 rows)
+
+
+## ASP: GET /v1/documents?sender=0235:1003182746 - Falcon November documents received by the ASP (portal uploads)
+  2026-12-03T19:47:45.383961553Z  FBS-2611-004  accepted  receiver=0235:1001304958  messageId=4a947642-d1c2-4440-ba87-276a35349b1a
+  2026-12-03T19:47:45.385181205Z  FBS-2611-003  accepted  receiver=0235:1001859403  messageId=e4cbf946-46e4-414a-92e1-88b458bb0a98
+  2026-12-03T19:47:45.391507549Z  FBS-2611-002  accepted  receiver=0235:1001748392  messageId=024d6e79-9649-4ba9-bf44-7bae9140bad5
+  2026-12-03T19:47:45.392728933Z  FBS-2611-001  accepted  receiver=0235:1001415069  messageId=a557369e-d99a-41ec-b5d0-d254fc6463e6
+  2026-12-03T19:49:55.386250443Z  FBS-2611-005  accepted  receiver=0235:1001415069  messageId=86f90a59-ea4c-4c48-87bd-383025ce637c
+  2026-12-03T19:49:55.387808922Z  FBS-2611-007  accepted  receiver=0235:1001748392  messageId=0eccce6f-f339-4c68-813c-43a54ceaf721
+  2026-12-03T19:49:55.388509187Z  FBS-2611-008  accepted  receiver=0235:1001859403  messageId=51bcd014-cdd3-4d74-a133-8d2059a77548
+  2026-12-03T19:49:55.389790081Z  FBS-2611-006  accepted  receiver=0235:1001526170  messageId=fef074b4-b002-468c-bb04-ae4eaf80492e
+
+count per invoice number: {'FBS-2611-001': 1, 'FBS-2611-002': 1, 'FBS-2611-003': 1, 'FBS-2611-004': 1, 'FBS-2611-005': 1, 'FBS-2611-006': 1, 'FBS-2611-007': 1, 'FBS-2611-008': 1}
+
+-- Q3. Full AE-BR-09 messages on upload 1 (19:45:44) - note the status of the "existing" invoice
+ invoice_number |                                       message                                       
+----------------+-------------------------------------------------------------------------------------
+ FBS-2611-005   | Document number 'FBS-2611-005' already exists for this seller with status 'Parsed'.
+ FBS-2611-006   | Document number 'FBS-2611-006' already exists for this seller with status 'Parsed'.
+ FBS-2611-007   | Document number 'FBS-2611-007' already exists for this seller with status 'Parsed'.
+ FBS-2611-008   | Document number 'FBS-2611-008' already exists for this seller with status 'Parsed'.
+(4 rows)
+
+-- Q4. The three Falcon imports: status, duration (ms) - every one took ~121 s, > the 60 s portal proxy timeout
+                  id                  | created_utc | completed_utc |  status   | row_count | invoice_count | duration_ms 
+--------------------------------------+-------------+---------------+-----------+-----------+---------------+-------------
+ 0cf0b258-c38e-4414-9b5f-028fe7b6c468 | 19:45:44    | 19:47:45      | Completed |       600 |             8 |      121210
+ 9c7f3211-fc9f-406f-85cc-724b78252619 | 19:46:49    | 19:48:50      | Completed |       600 |             8 |      121208
+ a87bc7a7-b3c0-4894-b612-d928790c673f | 19:47:54    | 19:49:55      | Completed |       600 |             8 |      121259
+(3 rows)
+
+
+## web (portal proxy) log lines for POST /imports
+LogQL: {service="web"} |= "proxy" |= "/imports"
+19:46:44.094Z {"ts":"2026-12-03T19:46:44.092Z","msg":"proxy","level":"error","method":"POST","path":"/imports","status":504,"durationMs":60006,"error":"TimeoutError: The operation was aborted due to timeout"}
+19:47:49.055Z {"ts":"2026-12-03T19:47:49.054Z","msg":"proxy","level":"error","method":"POST","path":"/imports","status":504,"durationMs":60002,"error":"TimeoutError: The operation was aborted due to timeout"}
+19:48:54.052Z {"ts":"2026-12-03T19:48:54.052Z","msg":"proxy","level":"error","method":"POST","path":"/imports","status":504,"durationMs":60001,"error":"TimeoutError: The operation was aborted due to timeout"}
+
+## api import lifecycle for Falcon (seller_id 2)
+LogQL: {service="api"} |~ "import (received|parsed|completed)" |= "\"seller_id\":2"
+19:45:44.116Z {"time":"2026-12-03T19:45:44.116255911Z","level":"INFO","msg":"import received","import_id":"0cf0b258-c38e-4414-9b5f-028fe7b6c468","seller_id":2,"filename":"falcon-builders-nov-2026.xlsx","bytes":167012}
+19:45:44.201Z {"time":"2026-12-03T19:45:44.201810146Z","level":"INFO","msg":"import parsed","import_id":"0cf0b258-c38e-4414-9b5f-028fe7b6c468","seller_id":2,"filename":"falcon-builders-nov-2026.xlsx","rows":600,"invoices":8}
+19:46:49.120Z {"time":"2026-12-03T19:46:49.120136652Z","level":"INFO","msg":"import received","import_id":"9c7f3211-fc9f-406f-85cc-724b78252619","seller_id":2,"filename":"falcon-builders-nov-2026.xlsx","bytes":167012}
+19:46:49.224Z {"time":"2026-12-03T19:46:49.223988048Z","level":"INFO","msg":"import parsed","import_id":"9c7f3211-fc9f-406f-85cc-724b78252619","seller_id":2,"filename":"falcon-builders-nov-2026.xlsx","rows":600,"invoices":8}
+19:47:45.326Z {"time":"2026-12-03T19:47:45.325685383Z","level":"INFO","msg":"import completed","import_id":"0cf0b258-c38e-4414-9b5f-028fe7b6c468","seller_id":2,"filename":"falcon-builders-nov-2026.xlsx","rows":600,"invoices":8,"validated":4,"rejected":4,"duration_ms":121210}
+19:47:54.109Z {"time":"2026-12-03T19:47:54.109507824Z","level":"INFO","msg":"import received","import_id":"a87bc7a7-b3c0-4894-b612-d928790c673f","seller_id":2,"filename":"falcon-builders-nov-2026.xlsx","bytes":167012}
+19:47:54.232Z {"time":"2026-12-03T19:47:54.232208646Z","level":"INFO","msg":"import parsed","import_id":"a87bc7a7-b3c0-4894-b612-d928790c673f","seller_id":2,"filename":"falcon-builders-nov-2026.xlsx","rows":600,"invoices":8}
+19:48:50.323Z {"time":"2026-12-03T19:48:50.323353003Z","level":"INFO","msg":"import completed","import_id":"9c7f3211-fc9f-406f-85cc-724b78252619","seller_id":2,"filename":"falcon-builders-nov-2026.xlsx","rows":600,"invoices":8,"validated":0,"rejected":8,"duration_ms":121208}
+19:49:55.367Z {"time":"2026-12-03T19:49:55.367130332Z","level":"INFO","msg":"import completed","import_id":"a87bc7a7-b3c0-4894-b612-d928790c673f","seller_id":2,"filename":"falcon-builders-nov-2026.xlsx","rows":600,"invoices":8,"validated":4,"rejected":4,"duration_ms":121259}
+
+## api http access log for POST /v1/imports (status/duration as seen by the api)
+LogQL: {service="api"} |= "http request" |= "POST" |= "/v1/imports\""
+19:47:45.333Z {"time":"2026-12-03T19:47:45.333054092Z","level":"INFO","msg":"http request","method":"POST","path":"/v1/imports","route":"/v1/imports","status":201,"duration_ms":121241}
+19:48:50.326Z {"time":"2026-12-03T19:48:50.326400299Z","level":"INFO","msg":"http request","method":"POST","path":"/v1/imports","route":"/v1/imports","status":201,"duration_ms":121271}
+19:49:55.374Z {"time":"2026-12-03T19:49:55.374554043Z","level":"INFO","msg":"http request","method":"POST","path":"/v1/imports","route":"/v1/imports","status":201,"duration_ms":121317}
+
+## Prometheus at 19:50:30Z: participant lookups made by the api in the previous 5 min (3 Falcon uploads only)
+query: sum by (result) (increase(invoicely_participant_lookup_duration_seconds_count[5m]))
+result: {'error': 0, 'not_registered': 0, 'registered': 1831}   (~1800 = 3 uploads x 600 rows: one lookup per ROW)
+query: histogram_quantile(0.95, sum by (le) (rate(invoicely_participant_lookup_duration_seconds_bucket[5m])))
+result: p95 = 0.242 s per lookup
+Distinct buyer Peppol ids in the Falcon file: 5 -> ['0235:1001304958', '0235:1001415069', '0235:1001526170', '0235:1001748392', '0235:1001859403']
+=> 600 rows x ~0.2 s = ~120 s per upload, although only 5 distinct lookups are needed.
+
+## 4th upload, made through the real portal UI with Playwright (screenshots 15 and 16)
+import 508629a8-34b0-4cab-b26e-b4516e7efcfc created 2026-12-03T20:04:32.65264Z status Completed durationMs 121470 counts {'Rejected': 8}
+first error: Document number 'FBS-2611-001' already exists for this seller with status 'Accepted'.
+UI message shown to the user after 60 s: 'The upload did not complete in time (504 Gateway Timeout). Please try again.'

@@ -1,0 +1,37 @@
+# Evidence 12 - Sidr Tree Café: AE-BR-04 on text dates (product working as documented) and verification of the fix
+
+-- Q1. Sidr (seller 6) invoices from the replay of her original file: every error, every row
+ invoice_number |  status  | rejected_by |   rule   | excel_row |                                    message                                    
+----------------+----------+-------------+----------+-----------+-------------------------------------------------------------------------------
+ STC-118-HIL5   | Rejected | portal      | AE-BR-04 | 2         | [Invoice issue date*] must be a date in YYYY-MM-DD format (got '13/11/2026').
+ STC-118-HIL5   | Rejected | portal      | AE-BR-04 | 2         | [Payment due date*] must be a date in YYYY-MM-DD format (got '13/12/2026').
+ STC-118-HIL5   | Rejected | portal      | AE-BR-04 | 3         | [Invoice issue date*] must be a date in YYYY-MM-DD format (got '13/11/2026').
+ STC-118-HIL5   | Rejected | portal      | AE-BR-04 | 3         | [Payment due date*] must be a date in YYYY-MM-DD format (got '13/12/2026').
+ STC-119-HIL5   | Rejected | portal      | AE-BR-04 | 4         | [Invoice issue date*] must be a date in YYYY-MM-DD format (got '13/11/2026').
+ STC-119-HIL5   | Rejected | portal      | AE-BR-04 | 4         | [Payment due date*] must be a date in YYYY-MM-DD format (got '13/12/2026').
+ STC-119-HIL5   | Rejected | portal      | AE-BR-04 | 5         | [Invoice issue date*] must be a date in YYYY-MM-DD format (got '13/11/2026').
+ STC-119-HIL5   | Rejected | portal      | AE-BR-04 | 5         | [Payment due date*] must be a date in YYYY-MM-DD format (got '13/12/2026').
+ STC-120-HIL5   | Rejected | portal      | AE-BR-04 | 6         | [Invoice issue date*] must be a date in YYYY-MM-DD format (got '14/11/2026').
+ STC-120-HIL5   | Rejected | portal      | AE-BR-04 | 6         | [Payment due date*] must be a date in YYYY-MM-DD format (got '14/12/2026').
+ STC-120-HIL5   | Rejected | portal      | AE-BR-04 | 7         | [Invoice issue date*] must be a date in YYYY-MM-DD format (got '14/11/2026').
+ STC-120-HIL5   | Rejected | portal      | AE-BR-04 | 7         | [Payment due date*] must be a date in YYYY-MM-DD format (got '14/12/2026').
+ STC-120-HIL5   | Rejected | portal      | AE-BR-04 | 8         | [Invoice issue date*] must be a date in YYYY-MM-DD format (got '14/11/2026').
+ STC-120-HIL5   | Rejected | portal      | AE-BR-04 | 8         | [Payment due date*] must be a date in YYYY-MM-DD format (got '14/12/2026').
+ STC-121-HIL5   | Rejected | portal      | AE-BR-04 | 9         | [Invoice issue date*] must be a date in YYYY-MM-DD format (got '15/11/2026').
+ STC-121-HIL5   | Rejected | portal      | AE-BR-04 | 9         | [Payment due date*] must be a date in YYYY-MM-DD format (got '15/12/2026').
+(16 rows)
+
+-- Q2. Rule counts for Sidr - nothing else is wrong in her file
+   rule   | count 
+----------+-------
+ AE-BR-04 |    16
+(1 row)
+
+
+## Fix verification: upload evidence/files/sidr-cafe-nov-2026-CORRECTED-dates.xlsx (only the 16 date cells changed from DD/MM/YYYY text to YYYY-MM-DD) for seller_id=6
+POST /v1/imports -> HTTP 201 in 1.7s, import 3f0e2917-c180-4e2a-a245-2b30dc34e780, status Completed
+statusCounts after 6 s: {'Accepted': 4}
+  STC-118  2026-11-13  Accepted  total incl. VAT     2142 AED  ASP ref 4dc575f9-6afc-424a-b327-286ea08749a7
+  STC-119  2026-11-13  Accepted  total incl. VAT     1029 AED  ASP ref b4621242-d6f0-4de5-a8ec-63756d41df29
+  STC-120  2026-11-14  Accepted  total incl. VAT   1165.5 AED  ASP ref 56db0abb-c602-40a3-9a19-dd4ed57f496a
+  STC-121  2026-11-15  Accepted  total incl. VAT     2205 AED  ASP ref 26cd7c0a-b253-41e5-b93c-1368a0f7fa6b

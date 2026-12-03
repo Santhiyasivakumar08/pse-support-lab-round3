@@ -1,0 +1,83 @@
+# Evidence 05 - database state after `make load` (psql on invoicely DB, run via `docker compose exec postgres psql`)
+
+-- Q1. Imports created by the replay, by seller and import status
+             seller             | import_status | imports 
+--------------------------------+---------------+---------
+ Al Sabah Fuel & Lubricants LLC | Completed     |       1
+ Date Palm Trading LLC          | Completed     |      51
+ Date Palm Trading LLC          | Processing    |       3
+ Falcon Builders Supply LLC     | Completed     |       1
+ Harbour View Hospitality LLC   | Completed     |      51
+ Harbour View Hospitality LLC   | Processing    |       4
+ Palm Coast Electronics LLC     | Completed     |      50
+ Palm Coast Electronics LLC     | Processing    |       4
+ Sidr Tree Café LLC             | Completed     |       1
+ Zahra Medical Supplies FZE     | Completed     |       1
+ Zayed Port Logistics LLC       | Completed     |      51
+ Zayed Port Logistics LLC       | Processing    |       4
+(12 rows)
+
+-- Q2. Imports stuck in Processing (never completed: API was killed mid-import)
+                  id                  |            seller            |       filename       |   status   | row_count | invoice_count | created_utc | completed_at 
+--------------------------------------+------------------------------+----------------------+------------+-----------+---------------+-------------+--------------
+ 39300b8a-be00-421e-b8fb-c634a958434c | Harbour View Hospitality LLC | hvh-morning-70.xlsx  | Processing |        12 |             6 | 19:41:35    | 
+ 3ee0aee3-9dc9-4842-b954-f0a9b814a574 | Palm Coast Electronics LLC   | pce-morning-71.xlsx  | Processing |        12 |             6 | 19:41:35    | 
+ 556a1a9a-723c-4941-9470-235ba174ce24 | Zayed Port Logistics LLC     | zpl-morning-72.xlsx  | Processing |        12 |             6 | 19:41:36    | 
+ 889b7c48-88ba-4f1d-acfc-613620d3ca19 | Date Palm Trading LLC        | dpt-morning-73.xlsx  | Processing |        12 |             6 | 19:41:37    | 
+ ceb982ae-6c5d-4f81-9734-5790dcf89f41 | Harbour View Hospitality LLC | hvh-morning-74.xlsx  | Processing |        12 |             6 | 19:41:37    | 
+ 9fcb1c36-663e-4ae5-a3a4-91603ce24635 | Palm Coast Electronics LLC   | pce-morning-75.xlsx  | Processing |        12 |             6 | 19:41:37    | 
+ eee6055f-c5f8-451d-b7d6-13f819a3a35c | Zayed Port Logistics LLC     | zpl-morning-76.xlsx  | Processing |         0 |             0 | 19:41:38    | 
+ 78c3ca6d-faab-40ab-b53f-3adb2b355b5c | Palm Coast Electronics LLC   | pce-morning-167.xlsx | Processing |        12 |             6 | 19:42:03    | 
+ accf0680-c838-4ab0-a14e-b3bd291ae4e2 | Zayed Port Logistics LLC     | zpl-morning-168.xlsx | Processing |        12 |             6 | 19:42:03    | 
+ 4a6a50b1-656e-450e-95bf-2ed3a56ced06 | Date Palm Trading LLC        | dpt-morning-169.xlsx | Processing |        12 |             6 | 19:42:04    | 
+ 8d1757f0-59d7-45cb-aa31-0efcb4527dfd | Harbour View Hospitality LLC | hvh-morning-170.xlsx | Processing |        12 |             6 | 19:42:05    | 
+ 197c079b-1e80-485e-89cc-64a9d28b8ab1 | Palm Coast Electronics LLC   | pce-morning-171.xlsx | Processing |        12 |             6 | 19:42:05    | 
+ 600ed0c5-ad68-44f1-9d46-7257061e4ef1 | Zayed Port Logistics LLC     | zpl-morning-172.xlsx | Processing |        12 |             6 | 19:42:05    | 
+ 822d95ab-bab8-4999-9ad0-9351f9a78711 | Date Palm Trading LLC        | dpt-morning-173.xlsx | Processing |        12 |             6 | 19:42:05    | 
+ 209c9dab-bd89-4c80-aa1d-b2d3753971d7 | Harbour View Hospitality LLC | hvh-morning-174.xlsx | Processing |         0 |             0 | 19:42:05    | 
+(15 rows)
+
+-- Q3. Invoice status by seller for the replay (all sellers)
+             seller             |  status   | invoices | no_asp_reference 
+--------------------------------+-----------+----------+------------------
+ Al Sabah Fuel & Lubricants LLC | Accepted  |        3 |                0
+ Al Sabah Fuel & Lubricants LLC | Rejected  |        3 |                3
+ Date Palm Trading LLC          | Accepted  |      141 |                0
+ Date Palm Trading LLC          | Parsed    |       15 |               15
+ Date Palm Trading LLC          | Submitted |      165 |              165
+ Date Palm Trading LLC          | Validated |        3 |                3
+ Falcon Builders Supply LLC     | Accepted  |        8 |                0
+ Harbour View Hospitality LLC   | Accepted  |      141 |                0
+ Harbour View Hospitality LLC   | Parsed    |       11 |               11
+ Harbour View Hospitality LLC   | Submitted |      165 |              165
+ Harbour View Hospitality LLC   | Validated |        7 |                7
+ Palm Coast Electronics LLC     | Accepted  |      140 |                0
+ Palm Coast Electronics LLC     | Parsed    |       13 |               13
+ Palm Coast Electronics LLC     | Submitted |      160 |              160
+ Palm Coast Electronics LLC     | Validated |       11 |               11
+ Sidr Tree Café LLC             | Rejected  |        4 |                4
+ Zahra Medical Supplies FZE     | Accepted  |        8 |                0
+ Zahra Medical Supplies FZE     | Submitted |       32 |               32
+ Zayed Port Logistics LLC       | Accepted  |      142 |                0
+ Zayed Port Logistics LLC       | Parsed    |        9 |                9
+ Zayed Port Logistics LLC       | Submitted |      164 |              164
+ Zayed Port Logistics LLC       | Validated |        9 |                9
+(22 rows)
+
+-- Q4. Invoices whose last status change is older than 2 minutes and still in a non-final state
+  status   | invoices | oldest_utc | newest_utc 
+-----------+----------+------------+------------
+ Parsed    |       48 | 19:41:35   | 19:42:05
+ Submitted |      686 | 19:39:18   | 19:42:27
+ Validated |       30 | 19:41:36   | 19:42:05
+(3 rows)
+
+-- Q5. Harbour View Hospitality (seller 3, go-live 9 Dec) - invoice status
+  status   | count 
+-----------+-------
+ Accepted  |   141
+ Parsed    |    11
+ Submitted |   165
+ Validated |     7
+(4 rows)
+

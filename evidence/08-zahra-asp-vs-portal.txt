@@ -1,0 +1,42 @@
+# Evidence 08 - Zahra Medical: ASP side vs portal side, and why Retry cannot recover them
+
+## ASP: GET http://localhost:8090/v1/documents?sender=0235:1006453719  (documents the ASP actually received from Zahra in this run)
+count: 8   by status: {'accepted': 8}   by receiver: {'0235:1001182736': 7, '0235:1001859403': 1}
+  2026-12-03T19:39:18.026654579Z  ZMS-1207-004-HIL5    accepted  receiver=0235:1001182736  messageId=b0be0a22-c192-4206-b3a5-3ea3c4fa6413
+  2026-12-03T19:39:18.028766061Z  ZMS-1207-001-HIL5    accepted  receiver=0235:1001182736  messageId=2e597b3c-b058-4f55-aae2-1a8bd7c15b27
+  2026-12-03T19:39:18.030045698Z  ZMS-1207-003-HIL5    accepted  receiver=0235:1001182736  messageId=e24ee541-1712-41ce-b5b1-7303067c7a72
+  2026-12-03T19:39:18.031175252Z  ZMS-1207-002-HIL5    accepted  receiver=0235:1001182736  messageId=1cdde588-f2d4-4b5c-86d0-301e9c90742d
+  2026-12-03T19:39:18.037996679Z  ZMS-1207-005-HIL5    accepted  receiver=0235:1001182736  messageId=b97ddec0-5a1d-468d-9a76-6b0fcda63e45
+  2026-12-03T19:39:18.038087433Z  ZMS-1207-007-HIL5    accepted  receiver=0235:1001182736  messageId=1a6e583a-e80d-46d8-a8c7-80714f1f4043
+  2026-12-03T19:39:18.041076777Z  ZMS-1207-006-HIL5    accepted  receiver=0235:1001182736  messageId=a21bb097-7abd-4d4b-937a-5f49b3605bbb
+  2026-12-03T19:39:18.042631359Z  ZMS-1207-008-HIL5    accepted  receiver=0235:1001859403  messageId=40fad8ed-4160-413a-baae-079447c6214f
+
+-- Portal: Zahra invoices of the replay, status vs ASP reference
+  status   | invoices | with_asp_ref | no_asp_response_stored 
+-----------+----------+--------------+------------------------
+ Accepted  |        8 |            8 |                      0
+ Submitted |       32 |            0 |                     32
+(2 rows)
+
+-- Portal: buyer of the Zahra invoices by status
+         buyer_name         |  status   | count 
+----------------------------+-----------+-------
+ Coral Reef Resorts LLC     | Accepted  |     1
+ Coral Reef Resorts LLC     | Submitted |     4
+ Emirates Palm Hospital LLC | Accepted  |     7
+ Emirates Palm Hospital LLC | Submitted |    28
+(4 rows)
+
+-- Portal: status history of one stuck invoice (ZMS-1207-010) - last event is "Sent to ASP", nothing after
+  status   |           detail           |    at_utc    
+-----------+----------------------------+--------------
+ Parsed    | Created from uploaded file | 19:39:05.632
+ Validated | Passed portal validation   | 19:39:08.734
+ Submitted | Sent to ASP                | 19:39:18.043
+(3 rows)
+
+
+## Retry of a stuck invoice: POST /v1/invoices/4ecc4fef-e8a1-4ce4-9a74-41b7a04b256c/retry  (ZMS-1207-009-HIL5)
+-> HTTP 409 {'error': 'only invoices in status Validated or Failed can be retried (current status: Submitted)'}
+## 'Retry stuck invoices' on the batch: POST /v1/imports/5d5cce1d-ad39-4fb9-b8f7-d6db90005e83/retry
+-> HTTP 200 {'requeued': 0}   (Submitted is not retryable, so nothing is requeued)

@@ -1,0 +1,16 @@
+# Evidence 10 - Controlled experiment: API memory is retained after every upload (in-memory SourceCache, never evicted)
+# Method: 25 sequential uploads of the small clean sample (date-palm, 12 rows, ~92 KB), one at a time, then 60 s idle.
+# Memory read from Prometheus (scrape every 5 s): go_memstats_heap_inuse_bytes / process_resident_memory_bytes {job="api"}.
+
+19:51:23  before: heap_inuse=25.9 MiB rss=55.2 MiB (process start 19:45:30Z; already holds 3 Falcon uploads)
+19:51:42  after  5 uploads: heap_inuse=37.6 MiB rss=59.2 MiB  (last upload HTTP 201)
+19:52:00  after 10 uploads: heap_inuse=39.8 MiB rss=63.2 MiB  (last upload HTTP 201)
+19:52:19  after 15 uploads: heap_inuse=40.6 MiB rss=69.6 MiB  (last upload HTTP 201)
+19:52:37  after 20 uploads: heap_inuse=51.1 MiB rss=71.6 MiB  (last upload HTTP 201)
+19:52:56  after 25 uploads: heap_inuse=62.9 MiB rss=81.8 MiB  (last upload HTTP 201)
+19:53:56  after 60 s idle:   heap_inuse=65.3 MiB rss=83.8 MiB  (process restarted: False)
+
+GET /v1/imports/0cf0b258-.../rows (first Falcon upload, 19:45) -> available=True, rows held in memory=600
+=> every uploaded file (raw bytes + parsed excelize workbook + mapped invoices) stays in the SourceCache map for the life of the process.
+   services/api/internal/importer/sources.go: Put() only adds; there is no Delete/TTL/size cap; StoredAt is written but never read.
+   importer.go:95 im.sources.Put(id, &Source{Raw: data, Workbook: wb, Invoices: invoices}) on every import.

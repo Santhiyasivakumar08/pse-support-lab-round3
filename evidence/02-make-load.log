@@ -1,0 +1,53 @@
+start Thu Dec  3 19:38:02 UTC 2026
+docker compose --profile tools run --rm --build --no-deps tools loadgen load
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ Container invoicely-lite-tools-run-88f8a6be1e60 Creating 
+ Container invoicely-lite-tools-run-88f8a6be1e60 Created 
+[19:39:05] replaying customer traffic against http://api:8080 (run HIL5)
+[19:39:05] al-sabah     uploading al-sabah-fuel-nov-2026.xlsx (93 KB)
+[19:39:05] zahra        uploading zahra-medical-batch-1207.xlsx (99 KB)
+[19:39:05] sidr         uploading sidr-cafe-nov-2026.xlsx (92 KB)
+[19:39:05] falcon       uploading falcon-builders-nov-2026.xlsx (170 KB)
+[19:39:07] sidr         HTTP 201 in 1.8s  import=f97703b0-cf2f-410a-82a7-f7aaa3914e51  status=Completed  invoices=4
+[19:39:08] al-sabah     HTTP 201 in 2.8s  import=12ee8b79-42c3-42b9-af44-2626698134ed  status=Completed  invoices=6
+[19:39:15] sidr         invoices: Rejected 4
+[19:39:16] al-sabah     invoices: Accepted 3, Rejected 3
+[19:39:18] zahra        HTTP 201 in 12.5s  import=5d5cce1d-ad39-4fb9-b8f7-d6db90005e83  status=Completed  invoices=40
+[19:39:26] zahra        invoices: Submitted 32, Accepted 8
+[19:41:06] falcon       HTTP 201 in 121.3s  import=af5eff1d-76be-4a7e-ad94-e2e9660f7508  status=Completed  invoices=8
+[19:41:14] falcon       invoices: Accepted 8
+[19:41:14] peak       240 uploads from 4 customers, 8 at a time
+[19:41:25] peak       25/240 uploads done (25 ok, 0 failed)
+[19:41:32] peak       50/240 uploads done (50 ok, 0 failed)
+[19:41:38] peak       75/240 uploads done (69 ok, 6 failed)
+[19:41:45] peak       100/240 uploads done (81 ok, 19 failed)
+[19:41:53] peak       125/240 uploads done (106 ok, 19 failed)
+[19:42:00] peak       150/240 uploads done (131 ok, 19 failed)
+[19:42:06] peak       175/240 uploads done (147 ok, 28 failed)
+[19:42:14] peak       200/240 uploads done (163 ok, 37 failed)
+[19:42:22] peak       225/240 uploads done (188 ok, 37 failed)
+[19:42:27] peak       finished: 203 ok, 37 failed
+[19:42:27] peak         15 x Post "http://api:8080/v1/imports": EOF
+[19:42:27] peak          6 x Post "http://api:8080/v1/imports": dial tcp 172.18.0.9:8080: connect: connection
+[19:42:27] peak         15 x Post "http://api:8080/v1/imports": dial tcp: lookup api on 127.0.0.11:53: no suc
+[19:42:27] peak          1 x Post "http://api:8080/v1/imports": read tcp 172.18.0.11:45774->172.18.0.9:8080: 
+[19:42:42] summary    imports since start: map[Completed:207 Processing:15]
+[19:42:42] summary    invoices: Parsed 48, Validated 30, Submitted 686, Accepted 583, Rejected 7
+end Thu Dec  3 19:38:02 UTC 2026

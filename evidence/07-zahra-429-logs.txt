@@ -1,0 +1,85 @@
+# Evidence 07 - Zahra Medical: ASP throttling (HTTP 429) and how the api handled it (Loki via Grafana datasource proxy)
+
+## Zahra: ASP rate-limit (429) for sender 0235:1006453719 (asp-mock)
+LogQL: {service="asp-mock"} |= "rate limit exceeded" |= "0235:1006453719"   (window 19:38-19:45 UTC)
+matching lines: 32
+19:39:18.046Z [asp-mock] {"time":"2026-12-03T19:39:18.046025655Z","level":"WARN","msg":"rate limit exceeded","sender":"0235:1006453719","retry_after_s":1}
+19:39:18.047Z [asp-mock] {"time":"2026-12-03T19:39:18.047392459Z","level":"WARN","msg":"rate limit exceeded","sender":"0235:1006453719","retry_after_s":1}
+19:39:18.048Z [asp-mock] {"time":"2026-12-03T19:39:18.048127943Z","level":"WARN","msg":"rate limit exceeded","sender":"0235:1006453719","retry_after_s":1}
+19:39:18.059Z [asp-mock] {"time":"2026-12-03T19:39:18.058012035Z","level":"WARN","msg":"rate limit exceeded","sender":"0235:1006453719","retry_after_s":1}
+19:39:18.064Z [asp-mock] {"time":"2026-12-03T19:39:18.062032816Z","level":"WARN","msg":"rate limit exceeded","sender":"0235:1006453719","retry_after_s":1}
+19:39:18.064Z [asp-mock] {"time":"2026-12-03T19:39:18.062154397Z","level":"WARN","msg":"rate limit exceeded","sender":"0235:1006453719","retry_after_s":1}
+19:39:18.065Z [asp-mock] {"time":"2026-12-03T19:39:18.065704542Z","level":"WARN","msg":"rate limit exceeded","sender":"0235:1006453719","retry_after_s":1}
+19:39:18.069Z [asp-mock] {"time":"2026-12-03T19:39:18.068914923Z","level":"WARN","msg":"rate limit exceeded","sender":"0235:1006453719","retry_after_s":1}
+19:39:18.072Z [asp-mock] {"time":"2026-12-03T19:39:18.072372366Z","level":"WARN","msg":"rate limit exceeded","sender":"0235:1006453719","retry_after_s":1}
+19:39:18.075Z [asp-mock] {"time":"2026-12-03T19:39:18.075221908Z","level":"WARN","msg":"rate limit exceeded","sender":"0235:1006453719","retry_after_s":1}
+19:39:18.075Z [asp-mock] {"time":"2026-12-03T19:39:18.075732942Z","level":"WARN","msg":"rate limit exceeded","sender":"0235:1006453719","retry_after_s":1}
+19:39:18.076Z [asp-mock] {"time":"2026-12-03T19:39:18.076491692Z","level":"WARN","msg":"rate limit exceeded","sender":"0235:1006453719","retry_after_s":1}
+19:39:18.078Z [asp-mock] {"time":"2026-12-03T19:39:18.077955198Z","level":"WARN","msg":"rate limit exceeded","sender":"0235:1006453719","retry_after_s":1}
+19:39:18.079Z [asp-mock] {"time":"2026-12-03T19:39:18.079682022Z","level":"WARN","msg":"rate limit exceeded","sender":"0235:1006453719","retry_after_s":1}
+19:39:18.080Z [asp-mock] {"time":"2026-12-03T19:39:18.080757799Z","level":"WARN","msg":"rate limit exceeded","sender":"0235:1006453719","retry_after_s":1}
+19:39:18.081Z [asp-mock] {"time":"2026-12-03T19:39:18.080775761Z","level":"WARN","msg":"rate limit exceeded","sender":"0235:1006453719","retry_after_s":1}
+19:39:18.081Z [asp-mock] {"time":"2026-12-03T19:39:18.081646128Z","level":"WARN","msg":"rate limit exceeded","sender":"0235:1006453719","retry_after_s":1}
+19:39:18.091Z [asp-mock] {"time":"2026-12-03T19:39:18.091628061Z","level":"WARN","msg":"rate limit exceeded","sender":"0235:1006453719","retry_after_s":1}
+19:39:18.095Z [asp-mock] {"time":"2026-12-03T19:39:18.095686261Z","level":"WARN","msg":"rate limit exceeded","sender":"0235:1006453719","retry_after_s":1}
+19:39:18.096Z [asp-mock] {"time":"2026-12-03T19:39:18.096278861Z","level":"WARN","msg":"rate limit exceeded","sender":"0235:1006453719","retry_after_s":1}
+19:39:18.096Z [asp-mock] {"time":"2026-12-03T19:39:18.096613895Z","level":"WARN","msg":"rate limit exceeded","sender":"0235:1006453719","retry_after_s":1}
+19:39:18.107Z [asp-mock] {"time":"2026-12-03T19:39:18.106644107Z","level":"WARN","msg":"rate limit exceeded","sender":"0235:1006453719","retry_after_s":1}
+19:39:18.109Z [asp-mock] {"time":"2026-12-03T19:39:18.108003535Z","level":"WARN","msg":"rate limit exceeded","sender":"0235:1006453719","retry_after_s":1}
+19:39:18.110Z [asp-mock] {"time":"2026-12-03T19:39:18.110090789Z","level":"WARN","msg":"rate limit exceeded","sender":"0235:1006453719","retry_after_s":1}
+19:39:18.111Z [asp-mock] {"time":"2026-12-03T19:39:18.110759806Z","level":"WARN","msg":"rate limit exceeded","sender":"0235:1006453719","retry_after_s":1}
+19:39:18.114Z [asp-mock] {"time":"2026-12-03T19:39:18.113717891Z","level":"WARN","msg":"rate limit exceeded","sender":"0235:1006453719","retry_after_s":1}
+19:39:18.117Z [asp-mock] {"time":"2026-12-03T19:39:18.117697389Z","level":"WARN","msg":"rate limit exceeded","sender":"0235:1006453719","retry_after_s":1}
+19:39:18.118Z [asp-mock] {"time":"2026-12-03T19:39:18.118079075Z","level":"WARN","msg":"rate limit exceeded","sender":"0235:1006453719","retry_after_s":1}
+19:39:18.119Z [asp-mock] {"time":"2026-12-03T19:39:18.1193529Z","level":"WARN","msg":"rate limit exceeded","sender":"0235:1006453719","retry_after_s":1}
+19:39:18.122Z [asp-mock] {"time":"2026-12-03T19:39:18.122461787Z","level":"WARN","msg":"rate limit exceeded","sender":"0235:1006453719","retry_after_s":1}
+19:39:18.126Z [asp-mock] {"time":"2026-12-03T19:39:18.124895144Z","level":"WARN","msg":"rate limit exceeded","sender":"0235:1006453719","retry_after_s":1}
+19:39:18.128Z [asp-mock] {"time":"2026-12-03T19:39:18.128095555Z","level":"WARN","msg":"rate limit exceeded","sender":"0235:1006453719","retry_after_s":1}
+
+## Zahra: api 'asp response' lines with status_code 429 for ZMS invoices
+LogQL: {service="api"} |= "asp response" |= "ZMS-1207" |= "\"status_code\":429"   (window 19:38-19:45 UTC)
+matching lines: 32
+19:39:18.047Z [api] {"time":"2026-12-03T19:39:18.047697835Z","level":"INFO","msg":"asp response","invoice_id":"a445fdeb-0a9e-4da0-9c4c-c30f9a96ec72","invoice_number":"ZMS-1207-010-HIL5","status_code":429,"duration_ms":1}
+19:39:18.047Z [api] {"time":"2026-12-03T19:39:18.04783596Z","level":"INFO","msg":"asp response","invoice_id":"4ecc4fef-e8a1-4ce4-9a74-41b7a04b256c","invoice_number":"ZMS-1207-009-HIL5","status_code":429,"duration_ms":0}
+19:39:18.048Z [api] {"time":"2026-12-03T19:39:18.048283952Z","level":"INFO","msg":"asp response","invoice_id":"5f05310b-c025-4011-8772-cab27dba3c4f","invoice_number":"ZMS-1207-011-HIL5","status_code":429,"duration_ms":1}
+19:39:18.058Z [api] {"time":"2026-12-03T19:39:18.058241351Z","level":"INFO","msg":"asp response","invoice_id":"f894a802-943e-41da-8ebf-e5db48ea9c43","invoice_number":"ZMS-1207-013-HIL5","status_code":429,"duration_ms":0}
+19:39:18.064Z [api] {"time":"2026-12-03T19:39:18.062372409Z","level":"INFO","msg":"asp response","invoice_id":"f944e6be-e94e-47e6-9f97-6618a241987d","invoice_number":"ZMS-1207-014-HIL5","status_code":429,"duration_ms":1}
+19:39:18.064Z [api] {"time":"2026-12-03T19:39:18.062675472Z","level":"INFO","msg":"asp response","invoice_id":"0c299b5e-77f3-4ed1-8708-9a7608f1ed92","invoice_number":"ZMS-1207-015-HIL5","status_code":429,"duration_ms":1}
+19:39:18.067Z [api] {"time":"2026-12-03T19:39:18.067023914Z","level":"INFO","msg":"asp response","invoice_id":"0c20f0d2-7cbe-4bc4-bb80-3a4045ac930c","invoice_number":"ZMS-1207-012-HIL5","status_code":429,"duration_ms":5}
+19:39:18.073Z [api] {"time":"2026-12-03T19:39:18.069729608Z","level":"INFO","msg":"asp response","invoice_id":"c1ba7df3-e391-41df-8f3a-24a5cd51c48e","invoice_number":"ZMS-1207-016-HIL5","status_code":429,"duration_ms":1}
+19:39:18.073Z [api] {"time":"2026-12-03T19:39:18.072560038Z","level":"INFO","msg":"asp response","invoice_id":"ca8de9c2-dbdd-4d80-9e8b-f398edc05787","invoice_number":"ZMS-1207-018-HIL5","status_code":429,"duration_ms":0}
+19:39:18.075Z [api] {"time":"2026-12-03T19:39:18.075581754Z","level":"INFO","msg":"asp response","invoice_id":"dbd53084-146a-4b61-9a17-61f1c819b65f","invoice_number":"ZMS-1207-019-HIL5","status_code":429,"duration_ms":0}
+19:39:18.076Z [api] {"time":"2026-12-03T19:39:18.075999723Z","level":"INFO","msg":"asp response","invoice_id":"6962f79c-de37-49e7-8c91-74b5b88400af","invoice_number":"ZMS-1207-017-HIL5","status_code":429,"duration_ms":1}
+19:39:18.077Z [api] {"time":"2026-12-03T19:39:18.077112233Z","level":"INFO","msg":"asp response","invoice_id":"c7a15bbc-6efc-4deb-8cb6-837b414c8d21","invoice_number":"ZMS-1207-020-HIL5","status_code":429,"duration_ms":0}
+19:39:18.078Z [api] {"time":"2026-12-03T19:39:18.078144903Z","level":"INFO","msg":"asp response","invoice_id":"c2146c8b-bd53-49e0-ae13-ec5d5c7e0e02","invoice_number":"ZMS-1207-021-HIL5","status_code":429,"duration_ms":0}
+19:39:18.080Z [api] {"time":"2026-12-03T19:39:18.080147371Z","level":"INFO","msg":"asp response","invoice_id":"f6f79401-8741-4462-a625-9f814dfb710a","invoice_number":"ZMS-1207-023-HIL5","status_code":429,"duration_ms":0}
+19:39:18.083Z [api] {"time":"2026-12-03T19:39:18.081504069Z","level":"INFO","msg":"asp response","invoice_id":"6bb51389-f3a5-4188-9ae4-fb24dc2e7a13","invoice_number":"ZMS-1207-024-HIL5","status_code":429,"duration_ms":0}
+19:39:18.083Z [api] {"time":"2026-12-03T19:39:18.081737457Z","level":"INFO","msg":"asp response","invoice_id":"be568c85-1420-4067-9aaa-c09848137873","invoice_number":"ZMS-1207-025-HIL5","status_code":429,"duration_ms":1}
+19:39:18.083Z [api] {"time":"2026-12-03T19:39:18.082211847Z","level":"INFO","msg":"asp response","invoice_id":"670821d5-89ee-48fc-ba81-856b8aa0e997","invoice_number":"ZMS-1207-022-HIL5","status_code":429,"duration_ms":1}
+19:39:18.094Z [api] {"time":"2026-12-03T19:39:18.094765025Z","level":"INFO","msg":"asp response","invoice_id":"e68d0481-cdd6-4e52-be50-cf78931eb5a8","invoice_number":"ZMS-1207-026-HIL5","status_code":429,"duration_ms":3}
+19:39:18.096Z [api] {"time":"2026-12-03T19:39:18.096593905Z","level":"INFO","msg":"asp response","invoice_id":"6e2aa74e-4f7b-4b83-9ff8-cd53cd8d7ef0","invoice_number":"ZMS-1207-027-HIL5","status_code":429,"duration_ms":1}
+19:39:18.096Z [api] {"time":"2026-12-03T19:39:18.09684876Z","level":"INFO","msg":"asp response","invoice_id":"39edd06e-a7a3-4b1a-ad24-40880fcbf9bd","invoice_number":"ZMS-1207-028-HIL5","status_code":429,"duration_ms":1}
+19:39:18.097Z [api] {"time":"2026-12-03T19:39:18.096998387Z","level":"INFO","msg":"asp response","invoice_id":"07373e13-2b78-4fc3-a181-1a728e2b11c3","invoice_number":"ZMS-1207-029-HIL5","status_code":429,"duration_ms":1}
+19:39:18.109Z [api] {"time":"2026-12-03T19:39:18.107533464Z","level":"INFO","msg":"asp response","invoice_id":"d6d510c7-40c7-47e6-afbd-a05b6919102f","invoice_number":"ZMS-1207-030-HIL5","status_code":429,"duration_ms":1}
+19:39:18.110Z [api] {"time":"2026-12-03T19:39:18.109388835Z","level":"INFO","msg":"asp response","invoice_id":"e1771b3e-821c-4d23-9b26-2620e154a855","invoice_number":"ZMS-1207-033-HIL5","status_code":429,"duration_ms":1}
+19:39:18.110Z [api] {"time":"2026-12-03T19:39:18.110635969Z","level":"INFO","msg":"asp response","invoice_id":"a5f55eaa-bd73-46cf-bbff-77c05c4e0fcb","invoice_number":"ZMS-1207-032-HIL5","status_code":429,"duration_ms":0}
+19:39:18.111Z [api] {"time":"2026-12-03T19:39:18.110937583Z","level":"INFO","msg":"asp response","invoice_id":"3598c14d-de78-4ead-8faa-23342b1374c4","invoice_number":"ZMS-1207-031-HIL5","status_code":429,"duration_ms":3}
+19:39:18.114Z [api] {"time":"2026-12-03T19:39:18.114016884Z","level":"INFO","msg":"asp response","invoice_id":"183170b6-01a5-4e86-96c7-ffcab09603d9","invoice_number":"ZMS-1207-037-HIL5","status_code":429,"duration_ms":0}
+19:39:18.120Z [api] {"time":"2026-12-03T19:39:18.118500566Z","level":"INFO","msg":"asp response","invoice_id":"3a88753e-4b5d-48be-b4e8-17d9bb5b7d82","invoice_number":"ZMS-1207-035-HIL5","status_code":429,"duration_ms":3}
+19:39:18.120Z [api] {"time":"2026-12-03T19:39:18.118652607Z","level":"INFO","msg":"asp response","invoice_id":"23b0e92c-f827-4058-8fcb-4e997fd52016","invoice_number":"ZMS-1207-034-HIL5","status_code":429,"duration_ms":3}
+19:39:18.120Z [api] {"time":"2026-12-03T19:39:18.119568879Z","level":"INFO","msg":"asp response","invoice_id":"472d0df5-6f3e-446f-98c0-0456e991d1d6","invoice_number":"ZMS-1207-036-HIL5","status_code":429,"duration_ms":4}
+19:39:18.123Z [api] {"time":"2026-12-03T19:39:18.122784652Z","level":"INFO","msg":"asp response","invoice_id":"00a0f752-098c-4250-94df-1aa6eb819fce","invoice_number":"ZMS-1207-038-HIL5","status_code":429,"duration_ms":0}
+19:39:18.127Z [api] {"time":"2026-12-03T19:39:18.127175175Z","level":"INFO","msg":"asp response","invoice_id":"9cc8924c-0d25-459b-87e1-0b9c089b5193","invoice_number":"ZMS-1207-039-HIL5","status_code":429,"duration_ms":0}
+19:39:18.128Z [api] {"time":"2026-12-03T19:39:18.128364008Z","level":"INFO","msg":"asp response","invoice_id":"659cd6fa-ff82-4117-945f-6869bc2e9ebf","invoice_number":"ZMS-1207-040-HIL5","status_code":429,"duration_ms":0}
+
+## Zahra: api 'asp response' lines with status_code 200 for ZMS invoices
+LogQL: {service="api"} |= "asp response" |= "ZMS-1207" |= "\"status_code\":200"   (window 19:38-19:45 UTC)
+matching lines: 8
+19:39:18.027Z [api] {"time":"2026-12-03T19:39:18.0269353Z","level":"INFO","msg":"asp response","invoice_id":"e9c95ea8-5c8c-4c01-ab7b-145f4feb201e","invoice_number":"ZMS-1207-004-HIL5","status_code":200,"duration_ms":0}
+19:39:18.028Z [api] {"time":"2026-12-03T19:39:18.028919967Z","level":"INFO","msg":"asp response","invoice_id":"73479c8b-f113-4fa8-beab-9f5b9a239b9d","invoice_number":"ZMS-1207-001-HIL5","status_code":200,"duration_ms":0}
+19:39:18.030Z [api] {"time":"2026-12-03T19:39:18.030383827Z","level":"INFO","msg":"asp response","invoice_id":"fb9e4a17-aaff-446a-b7c5-c548b119b4f4","invoice_number":"ZMS-1207-003-HIL5","status_code":200,"duration_ms":0}
+19:39:18.031Z [api] {"time":"2026-12-03T19:39:18.03139233Z","level":"INFO","msg":"asp response","invoice_id":"a3622a04-92ea-4bd5-abe2-a1907ff37cb8","invoice_number":"ZMS-1207-002-HIL5","status_code":200,"duration_ms":1}
+19:39:18.038Z [api] {"time":"2026-12-03T19:39:18.038337009Z","level":"INFO","msg":"asp response","invoice_id":"070b3c0e-20dc-4952-9063-8aefe8280c01","invoice_number":"ZMS-1207-007-HIL5","status_code":200,"duration_ms":0}
+19:39:18.038Z [api] {"time":"2026-12-03T19:39:18.038328843Z","level":"INFO","msg":"asp response","invoice_id":"178e3bca-5bf2-4fd9-8f3e-5c57525627a8","invoice_number":"ZMS-1207-005-HIL5","status_code":200,"duration_ms":2}
+19:39:18.041Z [api] {"time":"2026-12-03T19:39:18.041377879Z","level":"INFO","msg":"asp response","invoice_id":"5d7e7f55-78a4-4de5-a956-fef0a6493f5b","invoice_number":"ZMS-1207-006-HIL5","status_code":200,"duration_ms":0}
+19:39:18.042Z [api] {"time":"2026-12-03T19:39:18.042820738Z","level":"INFO","msg":"asp response","invoice_id":"382fc52a-fe87-4ecf-b1e4-b13762cecd09","invoice_number":"ZMS-1207-008-HIL5","status_code":200,"duration_ms":0}
